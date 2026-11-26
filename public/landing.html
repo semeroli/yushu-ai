@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="system">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>语枢 AI · 让每一堂语文课充满智慧</title>
+<meta name="description" content="语枢 AI 是面向语文教师的 AI 教学助手，提供古诗文鉴赏、教案生成、作文批改与阅读理解四大能力。" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   语枢 AI 落地页 · 设计令牌
+   东方文墨 × 现代科技 —— 宣纸/墨 + 青碧/朱砂
+   ============================================================ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:          oklch(0.975 0.012 85);
+  --bg-2:        oklch(0.945 0.014 85);
+  --surface:     oklch(0.995 0.006 85);
+  --ink:         oklch(0.24 0.020 255);
+  --ink-2:       oklch(0.46 0.015 255);
+  --ink-3:       oklch(0.63 0.012 255);
+  --line:        oklch(0.87 0.010 85);
+  --line-strong: oklch(0.76 0.014 85);
+  --accent:      oklch(0.55 0.105 168);
+  --accent-ink:  oklch(0.42 0.120 168);
+  --seal:        oklch(0.57 0.160 28);
+  --wash:        oklch(0.55 0.105 168 / 0.09);
+  --shadow:      0 22px 60px -32px oklch(0.30 0.02 255 / 0.28);
+  --grid:        oklch(0.40 0.02 255 / 0.055);
+  --grain-op:    0.035;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:          oklch(0.155 0.014 255);
+  --bg-2:        oklch(0.195 0.016 255);
+  --surface:     oklch(0.225 0.017 255);
+  --ink:         oklch(0.94 0.012 85);
+  --ink-2:       oklch(0.78 0.014 85);
+  --ink-3:       oklch(0.62 0.014 85);
+  --line:        oklch(0.31 0.014 255);
+  --line-strong: oklch(0.42 0.016 255);
+  --accent:      oklch(0.74 0.110 168);
+  --accent-ink:  oklch(0.82 0.100 168);
+  --seal:        oklch(0.70 0.140 32);
+  --wash:        oklch(0.74 0.110 168 / 0.12);
+  --shadow:      0 26px 70px -32px oklch(0 0 0 / 0.75);
+  --grid:        oklch(0.90 0.02 85 / 0.045);
+  --grain-op:    0.05;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --bg:          oklch(0.155 0.014 255);
+    --bg-2:        oklch(0.195 0.016 255);
+    --surface:     oklch(0.225 0.017 255);
+    --ink:         oklch(0.94 0.012 85);
+    --ink-2:       oklch(0.78 0.014 85);
+    --ink-3:       oklch(0.62 0.014 85);
+    --line:        oklch(0.31 0.014 255);
+    --line-strong: oklch(0.42 0.016 255);
+    --accent:      oklch(0.74 0.110 168);
+    --accent-ink:  oklch(0.82 0.100 168);
+    --seal:        oklch(0.70 0.140 32);
+    --wash:        oklch(0.74 0.110 168 / 0.12);
+    --shadow:      0 26px 70px -32px oklch(0 0 0 / 0.75);
+    --grid:        oklch(0.90 0.02 85 / 0.045);
+    --grain-op:    0.05;
+  }
+}
+
+:root {
+  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px; --sp-24: 96px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 320ms var(--ease-out-expo), color 320ms var(--ease-out-expo);
+  overflow-x: hidden;
+}
+::selection { background: var(--wash); color: var(--accent-ink); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--ink); color: var(--bg); padding: 12px 20px;
+}
+.skip-link:focus { left: 12px; top: 12px; }
+
+/* 纸纹（克制，仅质感） */
+.grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  opacity: var(--grain-op);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ 导航 ============ */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  transition: background-color 320ms var(--ease-out-expo), border-color 320ms var(--ease-out-expo);
+}
+.nav-inner {
+  max-width: 1240px; margin: 0 auto; padding: 14px clamp(20px, 4vw, 44px);
+  display: flex; align-items: center; gap: var(--sp-6);
+}
+.brand { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.seal {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  background: var(--seal); color: oklch(0.99 0 0); border-radius: 4px;
+  font-family: var(--font-display); font-weight: 900; font-size: 21px;
+  box-shadow: inset 0 0 0 2px oklch(0.99 0 0 / 0.28);
+}
+.brand-name { font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; letter-spacing: 0.04em; }
+.brand-name small { display: block; font-family: var(--font-body); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.24em; color: var(--ink-3); }
+.nav-links { display: flex; gap: var(--sp-8); margin-left: auto; }
+.nav-links a {
+  font-size: 0.9rem; font-weight: 600; color: var(--ink-2);
+  padding: 12px 0; position: relative; transition: color 180ms var(--ease-out-expo);
+}
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; right: 100%; bottom: 6px; height: 2px;
+  background: var(--accent); transition: right 260ms var(--ease-out-expo);
+}
+.nav-links a:hover { color: var(--accent-ink); }
+.nav-links a:hover::after { right: 0; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+
+/* 主题三态切换器 */
+.theme-switch {
+  display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+  background: var(--bg-2);
+}
+.theme-switch button {
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: 999px; background: transparent; color: var(--ink-3);
+  transition: background-color 160ms var(--ease-out-expo), color 160ms var(--ease-out-expo);
+}
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-pressed="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 4px oklch(0 0 0 / 0.12); }
+.theme-switch svg { width: 17px; height: 17px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 46px; padding: 0 22px; border-radius: 5px;
+  font-weight: 700; font-size: 0.92rem; letter-spacing: 0.02em;
+  transition: transform 200ms var(--ease-out-expo), background-color 200ms var(--ease-out-expo), border-color 200ms var(--ease-out-expo), color 200ms var(--ease-out-expo);
+}
+.btn svg { width: 17px; height: 17px; transition: transform 240ms var(--ease-out-expo); }
+.btn:hover svg { transform: translateX(4px); }
+.btn-primary { background: var(--seal); color: oklch(0.99 0 0); }
+.btn-primary:hover { transform: translateY(-2px); background: oklch(0.62 0.16 28); }
+.btn-ghost { border: 1px solid var(--line-strong); color: var(--ink); background: transparent; }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent-ink); transform: translateY(-2px); }
+.btn-sm { min-height: 40px; padding: 0 16px; font-size: 0.85rem; }
+
+/* ============ Hero ============ */
+.hero {
+  position: relative; min-height: min(92svh, 900px);
+  display: grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(32px, 5vw, 80px);
+  align-items: center; max-width: 1240px; margin: 0 auto;
+  padding: clamp(64px, 9vw, 130px) clamp(20px, 4vw, 44px) clamp(80px, 10vw, 140px);
+  isolation: isolate;
+}
+.hero::before {
+  content: ''; position: absolute; z-index: -2;
+  width: 70vw; height: 70vw; max-width: 900px; max-height: 900px;
+  left: -18vw; top: -22vw; border-radius: 50%;
+  background: radial-gradient(circle, var(--wash) 0%, transparent 68%);
+  filter: blur(30px); animation: ink-drift 26s ease-in-out infinite alternate;
+}
+@keyframes ink-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6%, 5%, 0) scale(1.12); } }
+.hero-grid {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 45% 40%, #000 0%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 45% 40%, #000 0%, transparent 85%);
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--accent-ink); margin-bottom: var(--sp-8);
+}
+.eyebrow::before { content: ''; width: 30px; height: 2px; background: var(--accent); }
+.hero h1 {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(2.9rem, 5.8vw, 5.6rem); line-height: 1.12;
+  letter-spacing: -0.03em; margin: 0 0 var(--sp-8);
+}
+.hero h1 em { font-style: normal; color: var(--accent-ink); position: relative; white-space: nowrap; }
+.hero h1 em::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0.06em; height: 0.14em;
+  background: var(--wash); z-index: -1;
+}
+.hero-lead {
+  font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.9;
+  color: var(--ink-2); max-width: 36ch; margin: 0 0 var(--sp-12);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero-note { margin-top: var(--sp-12); display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: 0.8rem; }
+.hero-note i { width: 6px; height: 6px; background: var(--seal); border-radius: 50%; display: inline-block; }
+
+/* 竖排诗句装饰 */
+.verse {
+  position: absolute; right: clamp(8px, 2.5vw, 34px); top: 50%;
+  transform: translateY(-50%); writing-mode: vertical-rl;
+  font-family: var(--font-display); font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+  letter-spacing: 0.5em; color: var(--accent-ink); opacity: 0.42;
+  user-select: none; pointer-events: none; z-index: -1;
+}
+
+/* 打字机演示窗 */
+.terminal {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: var(--shadow); overflow: hidden;
+  transform: rotate(0.6deg); transition: transform 500ms var(--ease-out-expo), border-color 320ms var(--ease-out-expo), background-color 320ms var(--ease-out-expo);
+}
+.terminal:hover { transform: rotate(0deg) translateY(-4px); }
+.term-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--bg-2);
+}
+.term-seal {
+  width: 24px; height: 24px; border-radius: 3px; background: var(--seal);
+  color: oklch(0.99 0 0); display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 13px; font-weight: 900;
+}
+.term-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; }
+.term-status { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 0.7rem; color: var(--ink-3); }
+.term-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.term-body { padding: 24px 22px 28px; min-height: 320px; font-family: var(--font-mono); font-size: 0.83rem; line-height: 2; }
+.term-line { margin: 0 0 12px; color: var(--ink-2); }
+.term-line .k { color: var(--accent-ink); font-weight: 700; }
+.term-line.done { color: var(--ink); }
+.caret { display: inline-block; width: 8px; height: 1.1em; background: var(--accent); vertical-align: -0.18em; animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ============ 引言带 ============ */
+.quote-band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.quote-inner {
+  max-width: 1240px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) clamp(20px, 4vw, 44px);
+  display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center;
+}
+.quote-mark { font-family: var(--font-display); font-size: 5rem; line-height: 0.7; color: var(--accent); opacity: 0.5; }
+.quote-text { font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 2rem); font-weight: 600; line-height: 1.6; margin: 0; }
+.quote-text span { color: var(--ink-3); font-size: 0.72em; display: block; margin-top: 10px; font-family: var(--font-body); font-weight: 400; letter-spacing: 0.04em; }
+
+/* ============ 能力（编辑式列表，不是卡片墙） ============ */
+.section { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 12vw, 160px) clamp(20px, 4vw, 44px); }
+.section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: clamp(48px, 7vw, 90px); }
+.section-no { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em; color: var(--accent-ink); margin-bottom: 14px; }
+.section-head h2 { font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.2; margin: 0; letter-spacing: -0.02em; }
+.section-head p { color: var(--ink-2); margin: 0; max-width: 42ch; font-size: 0.98rem; line-height: 1.85; }
+
+.feature-row {
+  display: grid; grid-template-columns: 90px minmax(200px, 0.85fr) 1.15fr;
+  gap: clamp(20px, 4vw, 60px); align-items: start;
+  padding: clamp(28px, 4vw, 46px) 0; border-top: 1px solid var(--line);
+  transition: border-color 260ms var(--ease-out-expo);
+}
+.feature-row:last-child { border-bottom: 1px solid var(--line); }
+.feature-row:hover { border-color: var(--accent); }
+.f-num { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--line-strong); line-height: 1; transition: color 260ms var(--ease-out-expo), transform 320ms var(--ease-out-expo); }
+.feature-row:hover .f-num { color: var(--seal); transform: translateY(-4px); }
+.f-title { font-family: var(--font-display); font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 700; margin: 0; line-height: 1.4; }
+.f-title small { display: block; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.14em; color: var(--ink-3); margin-top: 8px; text-transform: uppercase; }
+.f-desc { color: var(--ink-2); margin: 0; line-height: 1.9; max-width: 48ch; }
+
+/* ============ 工作流 ============ */
+.flow { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.flow-inner { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 11vw, 140px) clamp(20px, 4vw, 44px); }
+.flow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: clamp(48px, 7vw, 80px); }
+.flow-step { position: relative; padding: 0 clamp(20px, 3vw, 44px) 0 0; }
+.flow-step + .flow-step { padding-left: clamp(20px, 3vw, 44px); border-left: 1px solid var(--line); }
+.flow-step .step-no { font-family: var(--font-display); font-size: 3.6rem; font-weight: 900; color: var(--accent-ink); opacity: 0.55; line-height: 1; }
+.flow-step h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin: 12px 0 10px; }
+.flow-step p { color: var(--ink-2); font-size: 0.9rem; line-height: 1.8; margin: 0; }
+
+/* ============ 资源/博客引导 ============ */
+.resource-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.resource-copy h2 { font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.25; margin: 0 0 24px; }
+.resource-copy p { color: var(--ink-2); line-height: 1.9; max-width: 46ch; margin: 0 0 32px; }
+.resource-links { display: grid; gap: 12px; }
+.resource-link {
+  display: flex; align-items: center; gap: 16px; padding: 22px 24px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+  transition: transform 260ms var(--ease-out-expo), border-color 260ms var(--ease-out-expo);
+}
+.resource-link:hover { transform: translateX(6px); border-color: var(--accent); }
+.resource-link .icon { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 4px; background: var(--wash); color: var(--accent-ink); }
+.resource-link .icon svg { width: 20px; height: 20px; }
+.resource-link strong { font-family: var(--font-display); font-size: 1.05rem; display: block; }
+.resource-link span { color: var(--ink-3); font-size: 0.82rem; }
+.resource-link .arrow { margin-left: auto; color: var(--ink-3); }
+.resource-art {
+  position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); display: grid; place-items: center; overflow: hidden;
+}
+.resource-art::before {
+  content: ''; position: absolute; width: 130%; height: 130%; border-radius: 50%;
+  background: radial-gradient(circle, var(--wash), transparent 62%);
+}
+.resource-art .big-seal {
+  position: relative; width: 38%; aspect-ratio: 1; background: var(--seal);
+  display: grid; place-items: center; border-radius: 6px;
+  font-family: var(--font-display); font-weight: 900; color: oklch(0.99 0 0);
+  font-size: clamp(3rem, 7vw, 6rem); box-shadow: inset 0 0 0 4px oklch(0.99 0 0 / 0.25);
+  transform: rotate(-8deg);
+}
+.resource-art .ring { position: absolute; width: 76%; height: 76%; border: 1px solid var(--line-strong); border-radius: 50%; }
+
+/* ============ 结尾 CTA ============ */
+.final {
+  background: var(--ink); color: var(--bg); padding: clamp(80px, 12vw, 150px) clamp(20px, 4vw, 44px);
+  text-align: center; position: relative; overflow: hidden;
+}
+.final::before {
+  content: '语'; position: absolute; font-family: var(--font-display); font-weight: 900;
+  font-size: min(48vw, 560px); line-height: 1; color: oklch(1 0 0 / 0.035);
+  left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+}
+.final h2 { position: relative; font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 5vw, 4rem); margin: 0 0 20px; line-height: 1.25; }
+.final p { position: relative; color: oklch(1 0 0 / 0.65); max-width: 50ch; margin: 0 auto 36px; }
+.final .btn-primary { background: var(--accent); color: oklch(0.16 0.02 255); }
+.final .btn-primary:hover { background: var(--accent-ink); color: oklch(0.99 0 0); }
+
+/* ============ 页脚 ============ */
+.footer { border-top: 1px solid var(--line); padding: 40px clamp(20px, 4vw, 44px); }
+.footer-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.footer .brand-name { font-size: 1.05rem; }
+.footer small { color: var(--ink-3); font-size: 0.78rem; }
+.footer nav { margin-left: auto; display: flex; gap: 24px; }
+.footer nav a { color: var(--ink-2); font-size: 0.85rem; }
+.footer nav a:hover { color: var(--accent-ink); }
+
+/* ============ 滚动渐入 ============ */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 720ms var(--ease-out-expo), transform 720ms var(--ease-out-expo); transition-delay: calc(var(--i, 0) * 70ms); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; padding-top: 72px; }
+  .hero-lead { max-width: 52ch; }
+  .verse { display: none; }
+  .terminal { transform: none; max-width: 560px; }
+  .section-head { grid-template-columns: 1fr; gap: 20px; }
+  .flow-grid { grid-template-columns: 1fr; gap: 32px; }
+  .flow-step + .flow-step { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 32px; }
+  .resource-grid { grid-template-columns: 1fr; }
+  .resource-art { max-width: 420px; width: 100%; }
+}
+@media (max-width: 680px) {
+  .nav-links { display: none; }
+  .nav-actions { margin-left: auto; }
+  .btn-sm { display: none; }
+  .feature-row { grid-template-columns: 54px 1fr; gap: 14px 18px; }
+  .f-desc { grid-column: 2; }
+  .quote-inner { grid-template-columns: 1fr; gap: 12px; }
+  .quote-mark { font-size: 3.2rem; }
+  .footer nav { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ================= 导航 ================= -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="语枢 AI 首页">
+      <span class="seal" aria-hidden="true">语</span>
+      <span class="brand-name">语枢 AI<small>YUSHU · CHINESE AI</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#abilities">核心能力</a>
+      <a href="#how">使用流程</a>
+      <a href="#resources">教学资源</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="theme-switch" role="group" aria-label="主题模式">
+        <button type="button" data-theme="system" aria-pressed="true" title="跟随系统" aria-label="跟随系统主题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </button>
+        <button type="button" data-theme="light" aria-pressed="false" title="浅色" aria-label="浅色主题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button type="button" data-theme="dark" aria-pressed="false" title="暗黑" aria-label="暗黑主题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+        </button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/">进入应用
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= Hero ================= -->
+  <section class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="verse" aria-hidden="true">落霞与孤鹜齐飞　秋水共长天一色</div>
+    <div class="hero-copy">
+      <span class="eyebrow reveal" style="--i:0">AI · 语文教育</span>
+      <h1 class="reveal" style="--i:1">让每一堂语文课<br /><em>充满智慧</em></h1>
+      <p class="hero-lead reveal" style="--i:2">古诗文鉴赏、教案生成、作文批改、阅读理解——把备课的重复劳动交给 AI，把课堂的灵感留给自己。</p>
+      <div class="hero-actions reveal" style="--i:3">
+        <a class="btn btn-primary" href="/">免费开始使用
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="/#blog">了解更多功能</a>
+      </div>
+      <p class="hero-note reveal" style="--i:4"><i></i> 为中文课堂而生 · 无需下载，打开即用</p>
+    </div>
+
+    <div class="terminal reveal" style="--i:3" aria-label="AI 教案生成演示">
+      <div class="term-bar">
+        <span class="term-seal" aria-hidden="true">语</span>
+        <span class="term-title">教案生成 · 演示</span>
+        <span class="term-status"><i></i> 正在生成</span>
+      </div>
+      <div class="term-body" id="term-body" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= 引言 ================= -->
+  <aside class="quote-band">
+    <div class="quote-inner reveal">
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <p class="quote-text">技术不该取代教师的判断，而该让教师把时间花在真正需要人的地方。
+        <span>—— 语枢 AI 的设计初衷</span>
+      </p>
+    </div>
+  </aside>
+
+  <!-- ================= 能力 ================= -->
+  <section class="section" id="abilities" aria-labelledby="abilities-title">
+    <div class="section-head">
+      <div class="reveal">
+        <div class="section-no">01 / CAPABILITIES</div>
+        <h2 id="abilities-title">四大教学场景<br />一站完成</h2>
+      </div>
+      <p class="reveal" style="--i:1">从备课到批改，覆盖语文教师最常用的四个环节。每一项都围绕真实课堂设计，产出即可使用。</p>
+    </div>
+
+    <div class="feature-row reveal" style="--i:0">
+      <div class="f-num">壹</div>
+      <h3 class="f-title">古诗文鉴赏<small>Classics</small></h3>
+      <p class="f-desc">逐句注解、意象拆解、背景脉络与诵读指导一并给出。文言不再是难点，而是课堂上的亮点。</p>
+    </div>
+    <div class="feature-row reveal" style="--i:1">
+      <div class="f-num">贰</div>
+      <h3 class="f-title">教案生成<small>Lesson Plan</small></h3>
+      <p class="f-desc">说清课题、年级与教学目标，几分钟得到结构完整、环节清晰、可直接带进课堂的教案初稿。</p>
+    </div>
+    <div class="feature-row reveal" style="--i:2">
+      <div class="f-num">叁</div>
+      <h3 class="f-title">作文批改<small>Essay Review</small></h3>
+      <p class="f-desc">从立意、结构到语言逐段点评，指出具体问题并给出可操作的修改建议，让批改不再是深夜的独角戏。</p>
+    </div>
+    <div class="feature-row reveal" style="--i:3">
+      <div class="f-num">肆</div>
+      <h3 class="f-title">阅读理解<small>Reading</small></h3>
+      <p class="f-desc">针对任意文本生成分层问题、参考答案与解析，课堂练习与课后作业随手可得，难度可自由调整。</p>
+    </div>
+  </section>
+
+  <!-- ================= 流程 ================= -->
+  <section class="flow" id="how" aria-labelledby="how-title">
+    <div class="flow-inner">
+      <div class="section-head reveal">
+        <div>
+          <div class="section-no">02 / HOW IT WORKS</div>
+          <h2 id="how-title">三步，从想法到课堂</h2>
+        </div>
+        <p>不需要学习提示词，也不需要配置复杂参数。像跟同事说一句话那样描述你的需求。</p>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-step reveal" style="--i:0">
+          <div class="step-no">一</div>
+          <h3>描述需求</h3>
+          <p>写下课题、年级和你希望达成的教学目标，越具体越好。</p>
+        </div>
+        <div class="flow-step reveal" style="--i:1">
+          <div class="step-no">二</div>
+          <h3>AI 生成</h3>
+          <p>选择合适的场景，即时得到结构清晰的初稿，不满意可继续调整。</p>
+        </div>
+        <div class="flow-step reveal" style="--i:2">
+          <div class="step-no">三</div>
+          <h3>课堂落地</h3>
+          <p>按你的教学习惯编辑、保存、导出，直接用于下一堂课。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 资源 ================= -->
+  <section class="section" id="resources" aria-labelledby="resources-title">
+    <div class="resource-grid">
+      <div class="resource-copy reveal">
+        <div class="section-no">03 / RESOURCES</div>
+        <h2 id="resources-title">不止于工具，<br />更是教学伙伴</h2>
+        <p>博客里持续更新教学设计思路、古诗文解读与工具使用心得。把好方法沉淀下来，也分享给同行。</p>
+        <div class="resource-links">
+          <a class="resource-link" href="/#blog">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span>
+            <span><strong>教学博客</strong><span>设计思路、诗文解读、使用心得</span></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="resource-link" href="/">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+            <span><strong>语枢工作台</strong><span>四大能力，打开即用</span></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="resource-art reveal" style="--i:1" aria-hidden="true">
+        <span class="ring"></span>
+        <span class="big-seal">文</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 结尾 CTA ================= -->
+  <section class="final">
+    <h2 class="reveal">备好下一堂课，从这里开始。</h2>
+    <p class="reveal" style="--i:1">把时间留给思考，把重复交给语枢。</p>
+    <a class="btn btn-primary reveal" style="--i:2" href="/">进入语枢 AI
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="brand-name">语枢 AI</span>
+    <small>让每一堂语文课充满智慧</small>
+    <nav aria-label="页脚导航">
+      <a href="/">工作台</a>
+      <a href="/#blog">博客</a>
+      <a href="#abilities">能力</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 主题三态 ---------- */
+  var KEY = 'yushu-landing-theme';
+  var root = document.documentElement;
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.theme-switch button'));
+  var valid = ['system', 'light', 'dark'];
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (valid.indexOf(saved) === -1) saved = 'system';
+
+  function applyTheme(mode) {
+    root.setAttribute('data-theme', mode);
+    buttons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-theme') === mode ? 'true' : 'false');
+    });
+    try { localStorage.setItem(KEY, mode); } catch (e) {}
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme')); });
+  });
+  applyTheme(saved);
+
+  /* ---------- 打字机演示 ---------- */
+  var term = document.getElementById('term-body');
+  var lines = [
+    { k: '课题  ', v: '《清平乐·村居》情境教学', cls: 'done' },
+    { k: '年级  ', v: '小学四年级', cls: 'done' },
+    { k: '目标  ', v: '读懂词意，体会乡村生活的闲适', cls: 'done' },
+    { k: '', v: '', cls: '' },
+    { k: '✓ ', v: '已生成：导入设计 / 逐句品读 / 课堂活动 / 作业', cls: 'done' }
+  ];
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderAll() {
+    term.innerHTML = lines.map(function (l) {
+      return '<p class="term-line ' + l.cls + '"><span class="k">' + l.k + '</span>' + l.v + '</p>';
+    }).join('');
+  }
+  if (reduce) {
+    renderAll();
+  } else {
+    // 逐行、逐字输出；完成后停住光标
+    var li = 0, ci = 0;
+    function tick() {
+      if (li >= lines.length) {
+        var p = document.createElement('p');
+        p.className = 'term-line';
+        p.innerHTML = '<span class="caret" aria-hidden="true"></span>';
+        term.appendChild(p);
+        return;
+      }
+      var line = lines[li];
+      var p = term.children[li];
+      if (!p) {
+        p = document.createElement('p');
+        p.className = 'term-line ' + line.cls;
+        p.innerHTML = '<span class="k">' + line.k + '</span>';
+        term.appendChild(p);
+      }
+      if (ci < line.v.length) {
+        p.innerHTML = '<span class="k">' + line.k + '</span>' + line.v.slice(0, ++ci);
+        setTimeout(tick, 46);
+      } else {
+        li++; ci = 0;
+        setTimeout(tick, 320);
+      }
+    }
+    setTimeout(tick, 700);
+  }
+
+  /* ---------- 滚动渐入 ---------- */
+  var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
