@@ -147,15 +147,17 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
                   {prevPost.title}
                 </span>
                 {prevPost.published_at && (
-                  <span className="text-xs text-link/40 dark:text-white/40">{fmt(prevPost.published_at)}</span>
+                  <span className="mt-auto pt-0.5 text-xs text-link/40 dark:text-white/40">
+                    {fmt(prevPost.published_at)}
+                  </span>
                 )}
               </a>
             ) : (
               <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-black/10 dark:border-white/10 p-4 select-none">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-link/30 dark:text-white/25">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-link/35 dark:text-white/30">
                   <ArrowLeft className="w-3.5 h-3.5" /> 上一篇
                 </span>
-                <span className="text-sm text-link/30 dark:text-white/25">已是最早一篇</span>
+                <span className="text-sm text-link/35 dark:text-white/30">已是最早一篇</span>
               </div>
             )}
 
@@ -171,15 +173,17 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
                   {nextPost.title}
                 </span>
                 {nextPost.published_at && (
-                  <span className="text-xs text-link/40 dark:text-white/40">{fmt(nextPost.published_at)}</span>
+                  <span className="mt-auto pt-0.5 text-xs text-link/40 dark:text-white/40">
+                    {fmt(nextPost.published_at)}
+                  </span>
                 )}
               </a>
             ) : (
               <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-black/10 dark:border-white/10 p-4 select-none sm:items-end sm:text-right">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-link/30 dark:text-white/25">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-link/35 dark:text-white/30">
                   下一篇 <ArrowRight className="w-3.5 h-3.5" />
                 </span>
-                <span className="text-sm text-link/30 dark:text-white/25">已是最新一篇</span>
+                <span className="text-sm text-link/35 dark:text-white/30">已是最新一篇</span>
               </div>
             )}
           </div>
@@ -199,7 +203,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
               <List className="w-4 h-4" /> 返回文章列表
             </button>
             {list.length > 0 && (
-              <span className="ml-auto text-xs text-link/35 dark:text-white/35">共 {list.length} 篇</span>
+              <span className="ml-auto text-xs text-link/45 dark:text-white/40">共 {list.length} 篇</span>
             )}
           </div>
         </nav>
