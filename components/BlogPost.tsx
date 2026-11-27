@@ -198,12 +198,12 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
             </button>
             <button
               onClick={back}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
+              className="inline-flex items-center gap-2 rounded-xl border border-transparent bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
             >
               <List className="w-4 h-4" /> 返回文章列表
             </button>
             {list.length > 0 && (
-              <span className="ml-auto text-xs text-link/45 dark:text-white/40">共 {list.length} 篇</span>
+              <span className="ml-auto text-xs text-link/55 dark:text-white/45">共 {list.length} 篇</span>
             )}
           </div>
         </nav>
