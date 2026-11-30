@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { MotionDiv } from '../lib/motion';
-import { FileText, ArrowRight, ImageOff, PenLine, Newspaper } from 'lucide-react';
+import { ArrowRight, ImageOff, PenLine, Newspaper, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PostSummary {
   id: string;
@@ -13,11 +13,39 @@ interface PostSummary {
   updated_at: number;
 }
 
+/**
+ * 每页 9 篇：桌面三等列时正好排成 3×3，一屏内看完再翻页。
+ * 之前是「全部一次性铺开」，文章攒到 84 篇时光滚动条就要拖很久，
+ * 首屏还要同时下载八十多张封面图。
+ */
+const PAGE_SIZE = 9;
+
+/** 页码窗口：页数多时折成 1 … 4 5 6 … 10，避免一排几十个按钮 */
+function pageWindow(current: number, total: number): (number | '...')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+  const keep = new Set<number>([1, total, current, current - 1, current + 1]);
+  if (current <= 3) [2, 3, 4].forEach((n) => keep.add(n));
+  if (current >= total - 2) [total - 1, total - 2, total - 3].forEach((n) => keep.add(n));
+
+  const sorted = [...keep].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out: (number | '...')[] = [];
+  let prev = 0;
+  for (const n of sorted) {
+    if (prev && n - prev > 1) out.push('...');
+    out.push(n);
+    prev = n;
+  }
+  return out;
+}
+
 export const Blog: React.FC = () => {
   const { user } = useAuth();
   const [posts, setPosts] = useState<PostSummary[]>([]);
   const [busy, setBusy] = useState(true);
   const [err, setErr] = useState('');
+  const [page, setPage] = useState(1);
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setBusy(true);
@@ -31,6 +59,23 @@ export const Blog: React.FC = () => {
   const fmt = (ts: number | null) =>
     ts ? new Date(ts).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
+  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  // 文章数变少时（例如管理员删了文章）当前页可能越界，这里夹一下而不是让列表空白
+  const safePage = Math.min(Math.max(page, 1), totalPages);
+
+  const pagePosts = useMemo(
+    () => posts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [posts, safePage],
+  );
+
+  const gotoPage = (next: number) => {
+    const target = Math.min(Math.max(next, 1), totalPages);
+    if (target === safePage) return;
+    setPage(target);
+    // 翻页后停在原位置会让人以为"没反应"，回到列表顶部（scroll-mt 让开固定的顶栏）
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const go = (slug: string) => {
     window.location.hash = '#post/' + encodeURIComponent(slug);
   };
@@ -40,7 +85,7 @@ export const Blog: React.FC = () => {
 
   return (
     <section className="pt-28 pb-20 px-6">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="flex items-end justify-between mb-10">
           <div>
             <h1 className="text-4xl md:text-5xl font-extrabold serif-zh mb-2">博客 · 教学札记</h1>
@@ -71,44 +116,107 @@ export const Blog: React.FC = () => {
           </div>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {posts.map((p, i) => (
-            <MotionDiv
-              key={p.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: i * 0.05 }}
-              onClick={() => go(p.slug)}
-              className="group cursor-pointer rounded-2xl border border-black/10 dark:border-white/10 overflow-hidden bg-white/50 dark:bg-white/[0.03] hover:shadow-xl transition-all hover:-translate-y-1"
+        {!busy && !err && posts.length > 0 && (
+          <>
+            <div
+              ref={listRef}
+              className="scroll-mt-28 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
-              <div className="aspect-[16/9] bg-black/5 dark:bg-white/5 flex items-center justify-center overflow-hidden">
-                {p.cover_image ? (
-                  <img
-                    src={p.cover_image}
-                    alt={p.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <ImageOff className="w-10 h-10 text-link/20 dark:text-white/20" />
-                )}
-              </div>
-              <div className="p-5">
-                <div className="text-xs text-emerald-600 dark:text-emerald-400 mb-2">
-                  {fmt(p.published_at)}
-                </div>
-                <h2 className="text-xl font-bold mb-2 line-clamp-2 serif-zh group-hover:text-emerald-600 transition-colors">
-                  {p.title}
-                </h2>
-                <p className="text-link/60 dark:text-white/60 text-sm line-clamp-3">
-                  {p.excerpt || '（暂无摘要）'}
+              {pagePosts.map((p, i) => (
+                <MotionDiv
+                  key={p.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: i * 0.04 }}
+                  onClick={() => go(p.slug)}
+                  className="group cursor-pointer flex flex-col rounded-2xl border border-black/10 dark:border-white/10 overflow-hidden bg-white/50 dark:bg-white/[0.03] hover:shadow-xl transition-all hover:-translate-y-1"
+                >
+                  <div className="aspect-[16/9] bg-black/5 dark:bg-white/5 flex items-center justify-center overflow-hidden">
+                    {p.cover_image ? (
+                      <img
+                        src={p.cover_image}
+                        alt={p.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <ImageOff className="w-10 h-10 text-link/20 dark:text-white/20" />
+                    )}
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <div className="text-xs text-emerald-600 dark:text-emerald-400 mb-2">
+                      {fmt(p.published_at)}
+                    </div>
+                    <h2 className="text-lg font-bold mb-2 leading-snug line-clamp-2 serif-zh group-hover:text-emerald-600 transition-colors">
+                      {p.title}
+                    </h2>
+                    <p className="text-link/60 dark:text-white/60 text-sm line-clamp-2">
+                      {p.excerpt || '（暂无摘要）'}
+                    </p>
+                    <div className="mt-auto pt-4 flex items-center text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+                      阅读全文 <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </MotionDiv>
+              ))}
+            </div>
+
+            {/* ============ 分页 ============ */}
+            {totalPages > 1 && (
+              <div className="mt-10 pt-6 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-xs text-link/45 dark:text-white/45">
+                  共 {posts.length} 篇 · 第 <span className="font-semibold text-link/70 dark:text-white/70">{safePage}</span> / {totalPages} 页
                 </p>
-                <div className="mt-4 flex items-center text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                  阅读全文 <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                </div>
+
+                <nav aria-label="文章分页" className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => gotoPage(safePage - 1)}
+                    disabled={safePage === 1}
+                    aria-label="上一页"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-black/10 dark:border-white/10 text-link/70 dark:text-white/70 transition-colors hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:border-black/10 dark:disabled:hover:border-white/10 disabled:hover:text-link/70 dark:disabled:hover:text-white/70"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  {pageWindow(safePage, totalPages).map((item, idx) =>
+                    item === '...' ? (
+                      <span
+                        key={'gap-' + idx}
+                        className="px-1 text-xs text-link/35 dark:text-white/35 select-none"
+                        aria-hidden="true"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        onClick={() => gotoPage(item)}
+                        aria-label={`第 ${item} 页`}
+                        aria-current={item === safePage ? 'page' : undefined}
+                        className={`inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-lg text-sm font-semibold transition-colors ${
+                          item === safePage
+                            ? 'bg-emerald-600 text-white'
+                            : 'border border-black/10 dark:border-white/10 text-link/70 dark:text-white/70 hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+
+                  <button
+                    onClick={() => gotoPage(safePage + 1)}
+                    disabled={safePage === totalPages}
+                    aria-label="下一页"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-black/10 dark:border-white/10 text-link/70 dark:text-white/70 transition-colors hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:border-black/10 dark:disabled:hover:border-white/10 disabled:hover:text-link/70 dark:disabled:hover:text-white/70"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </nav>
               </div>
-            </MotionDiv>
-          ))}
-        </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );
