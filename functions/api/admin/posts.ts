@@ -7,8 +7,24 @@
  */
 import type { PagesFunction } from '@cloudflare/workers-types';
 import { AuthEnv, getCurrentUser, json } from '../../lib/auth';
+import { pingIndexNow } from '../../lib/indexnow';
 
 interface AdminPostsEnv extends AuthEnv {}
+
+/**
+ * 发文后通知搜索引擎（必应 / Yandex 等走 IndexNow），顺手带上列表页。
+ * 用 waitUntil 让它跑在响应之后：老师不该为"通知搜索引擎"多等这几百毫秒。
+ * pingIndexNow 内部已吞掉所有异常，这里不用再 try/catch。
+ */
+function notifySearchEngines(context: any, request: Request, slug: string): void {
+  try {
+    const origin = new URL(request.url).origin;
+    const urls = [origin + '/blog', `${origin}/blog/${encodeURIComponent(slug)}`];
+    context.waitUntil(pingIndexNow(origin, urls));
+  } catch (e) {
+    console.error('notifySearchEngines failed:', String(e));
+  }
+}
 
 // 由标题生成基础 slug；中文保留，空格/标点转连字符
 function genSlug(title: string): string {
@@ -49,7 +65,8 @@ export const onRequestGet: PagesFunction<AdminPostsEnv> = async ({ request, env 
   }
 };
 
-export const onRequestPost: PagesFunction<AdminPostsEnv> = async ({ request, env }) => {
+export const onRequestPost: PagesFunction<AdminPostsEnv> = async (context) => {
+  const { request, env } = context;
   const admin = await getCurrentUser(request, env);
   if (!admin || admin.role !== 'admin') return json({ error: 'FORBIDDEN' }, 403);
 
@@ -72,10 +89,13 @@ export const onRequestPost: PagesFunction<AdminPostsEnv> = async ({ request, env
     .bind(id, slug, title, excerpt, cover, content, status, admin.email, now, now, status === 'published' ? now : null)
     .run();
 
+  if (status === 'published') notifySearchEngines(context, request, slug);
+
   return json({ id, slug, status }, 201);
 };
 
-export const onRequestPut: PagesFunction<AdminPostsEnv> = async ({ request, env }) => {
+export const onRequestPut: PagesFunction<AdminPostsEnv> = async (context) => {
+  const { request, env } = context;
   const admin = await getCurrentUser(request, env);
   if (!admin || admin.role !== 'admin') return json({ error: 'FORBIDDEN' }, 403);
 
@@ -107,6 +127,8 @@ export const onRequestPut: PagesFunction<AdminPostsEnv> = async ({ request, env 
   )
     .bind(title, slug, excerpt, cover, content, status, now, publishedAt, id)
     .run();
+
+  if (status === 'published') notifySearchEngines(context, request, slug);
 
   return json({ id, slug, status }, 200);
 };
