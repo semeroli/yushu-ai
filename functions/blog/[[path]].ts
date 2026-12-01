@@ -1,16 +1,21 @@
 /**
- * /blog/<slug> —— 单篇文章（真地址 + 服务端注入元信息）
+ * /blog 与 /blog/<slug> —— 博客的**唯一**服务端入口
  *
  * 为什么要有这个函数：原来是 /app#post/<slug>，井号后面不发给服务器，
  * 谷歌只能看到 /app 一个空壳。现在每篇文章有独立地址，HTML 里直接带
  * 标题、描述、og 与一段正文摘要，不执行 JS 也能读到。
  *
- * 三种结局，状态码各不相同：
- *   · 找到文章        → 200 + 完整元信息 + JSON-LD
- *   · 文章不存在/草稿 → 404 + noindex（如实说；不能装成 200，那是 soft 404）
- *   · 数据库报错      → 200 + 通用信息（失败要「开放」，不能把已收录的文章一次性打成 404）
+ * 入口只有一个：slug 为空 → 列表页（逻辑在 lib/blogList.ts）；
+ * 有 slug → 文章页。**别**再新建 functions/blog.ts，那个路径会与本文件的
+ * 可选通配 [[path]] 抢 `/blog`，线上实测会把列表页打成 404。
+ *
+ * 四种结局，状态码各不相同：
+ *   · slug 为空 / 找到文章 → 200 + 完整元信息
+ *   · 文章不存在/草稿      → 404 + noindex（如实说；不能装成 200，那是 soft 404）
+ *   · 数据库报错          → 200 + 通用信息（失败要「开放」，不能把已收录的文章一次性打成 404）
  */
 import type { PagesFunction } from '@cloudflare/workers-types';
+import { renderListPage } from '../lib/blogList';
 import {
   FALLBACK_IMAGE,
   SITE_DESC,
@@ -68,26 +73,18 @@ export const onRequest: PagesFunction<ShellEnv> = async (context) => {
   }
   slug = slug.trim();
 
+  const pageUrl = `${origin}/blog/${encodeURIComponent(slug)}`;
+
+  // ① 没有 slug：这里就是列表页（/blog 与 /blog/ 都落在本分支）。
+  //    renderListPage 会自己取外壳，所以放在 loadShell 之前，避免取两次 index.html。
+  if (!slug) {
+    const listPage = await renderListPage(context.env, origin);
+    return listPage ?? context.next();
+  }
+
   const shell = await loadShell(context.env, origin);
   if (!shell) return context.next();
 
-  const pageUrl = `${origin}/blog/${encodeURIComponent(slug)}`;
-
-  // ① 没有 slug：当成 404（/blog/ 空路径不该有两套内容）
-  if (!slug) {
-    const html = injectMeta(
-      shell,
-      {
-        title: `${NOT_FOUND_TITLE} | ${SITE_NAME}`,
-        description: '这个地址下没有文章，可能是链接复制得不完整。',
-        url: `${origin}/blog`,
-        robots: 'noindex,follow',
-        noscript: `<h1>${NOT_FOUND_TITLE}</h1><p><a href="/blog">去看全部文章</a></p>`,
-      },
-      origin,
-    );
-    return htmlResponse(html, 404);
-  }
 
   let row: PostRow | null = null;
   let dbError: unknown = null;
