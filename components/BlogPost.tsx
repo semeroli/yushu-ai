@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, List, User } from 'lucide-react';
+import { navigate } from '../lib/router';
 
 interface PostFull {
   id: string;
@@ -52,7 +53,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
   }, [slug]);
 
   const back = () => {
-    window.location.hash = '#blog';
+    navigate('/blog');
   };
 
   // “返回”：优先回到浏览器上一页，没有上一页时退回文章列表
@@ -137,7 +138,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
           <div className="grid gap-3 sm:grid-cols-2 mb-6">
             {prevPost ? (
               <a
-                href={'#post/' + encodeURIComponent(prevPost.slug)}
+                href={'/blog/' + encodeURIComponent(prevPost.slug)}
                 className="group flex flex-col gap-1.5 rounded-xl border border-black/10 dark:border-white/10 p-4 transition-colors hover:border-emerald-500/60 hover:bg-emerald-500/[0.04] focus-visible:border-emerald-500"
               >
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-link/45 dark:text-white/45">
@@ -163,7 +164,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
 
             {nextPost ? (
               <a
-                href={'#post/' + encodeURIComponent(nextPost.slug)}
+                href={'/blog/' + encodeURIComponent(nextPost.slug)}
                 className="group flex flex-col gap-1.5 rounded-xl border border-black/10 dark:border-white/10 p-4 transition-colors hover:border-emerald-500/60 hover:bg-emerald-500/[0.04] sm:items-end sm:text-right focus-visible:border-emerald-500"
               >
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-link/45 dark:text-white/45">

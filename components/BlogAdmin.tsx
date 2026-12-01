@@ -178,7 +178,7 @@ export const BlogAdmin: React.FC = () => {
                     <td className="p-3 text-right whitespace-nowrap">
                       {p.status === 'published' && (
                         <a
-                          href={'#post/' + encodeURIComponent(p.slug)}
+                          href={'/blog/' + encodeURIComponent(p.slug)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 text-link/50 dark:text-white/50 hover:text-emerald-600 transition-colors"

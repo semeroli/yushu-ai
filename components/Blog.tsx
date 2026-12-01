@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { MotionDiv } from '../lib/motion';
+import { navigate } from '../lib/router';
 import { ArrowRight, ImageOff, PenLine, Newspaper, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PostSummary {
@@ -77,10 +78,10 @@ export const Blog: React.FC = () => {
   };
 
   const go = (slug: string) => {
-    window.location.hash = '#post/' + encodeURIComponent(slug);
+    navigate('/blog/' + encodeURIComponent(slug));
   };
   const goAdmin = () => {
-    window.location.hash = '#admin';
+    navigate('/admin');
   };
 
   return (

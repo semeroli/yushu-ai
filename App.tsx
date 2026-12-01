@@ -11,6 +11,7 @@ import { Footer } from './components/Footer';
 import { PaymentModal, AuthModal } from './components/Modals';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { ROUTE_EVENT, navigate, parsePath, upgradeLegacyHash } from './lib/router';
 
 type View = 'home' | 'blog' | 'post' | 'admin';
 
@@ -20,64 +21,86 @@ function AppContent() {
   const [view, setView] = useState<View>('home');
   const [blogSlug, setBlogSlug] = useState<string | null>(null);
 
-  // 基于地址栏哈希的页面切换：#blog 列表 / #post/<slug> 文章 / #admin 后台
+  // 真路径路由：/blog 列表、/blog/<slug> 文章、/admin 后台、/app 应用首页。
+  // 用真路径是为了让每篇文章有独立地址、服务端能注入标题（见 functions/blog/[[path]].ts）；
+  // 老的 /app#post/xxx 会先被 upgradeLegacyHash 就地换成 /blog/xxx，分享出去的链接不失效。
   useEffect(() => {
-    const onHash = () => {
-      const hash = window.location.hash || '';
-      if (hash.startsWith('#blog')) {
-        setView('blog');
-        setBlogSlug(null);
-        window.scrollTo(0, 0);
-      } else if (hash.startsWith('#post/')) {
-        const slug = decodeURIComponent(hash.slice('#post/'.length));
-        setBlogSlug(slug);
-        setView('post');
-        window.scrollTo(0, 0);
-      } else if (hash.startsWith('#admin')) {
-        setView('admin');
-        window.scrollTo(0, 0);
-      } else if (hash === '' || hash === '#') {
-        // 无锚点：保持当前 view（品牌 logo 已单独处理回首页）
-      } else {
-        // 首页区块锚点（#features 等）：先回首页再平滑滚动
-        setView('home');
-        const id = hash.slice(1);
-        setTimeout(() => {
-          const el = document.getElementById(id);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 60);
-      }
-    };
-    window.addEventListener('hashchange', onHash);
-    onHash();
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+    const apply = () => {
+      upgradeLegacyHash();
 
-  // 拦截所有站内 # 链接：视图类哈希交给 hashchange，区块锚点做平滑滚动
-  useEffect(() => {
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const a = target.closest('a');
-      if (!a) return;
-      const href = a.getAttribute('href');
-      if (!href || !href.startsWith('#')) return;
-      if (href.startsWith('#blog') || href.startsWith('#post/') || href.startsWith('#admin')) {
-        e.preventDefault();
-        window.location.hash = href;
+      const route = parsePath(window.location.pathname);
+
+      if (route.name === 'post') {
+        setBlogSlug(route.slug);
+        setView('post');
         return;
       }
-      e.preventDefault();
-      const id = href.slice(1);
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+
+      setBlogSlug(null);
+
+      if (route.name === 'blog') {
+        setView('blog');
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (route.name === 'admin') {
+        setView('admin');
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      setView('home');
+      // 首页区块锚点（#features 等）：等 React 渲染完再滚
+      const hash = window.location.hash || '';
+      if (hash.length > 1) {
+        const id = hash.slice(1);
+        window.setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      }
     };
-    document.addEventListener('click', handleAnchorClick);
-    return () => document.removeEventListener('click', handleAnchorClick);
+
+    window.addEventListener('popstate', apply);
+    window.addEventListener(ROUTE_EVENT, apply);
+    apply();
+    return () => {
+      window.removeEventListener('popstate', apply);
+      window.removeEventListener(ROUTE_EVENT, apply);
+    };
+  }, []);
+
+  // 站内链接一律走 SPA 跳转：既保留“不刷新”的手感，
+  // 又让 <a href="/blog/xxx"> 保持是真链接（右键复制链接、爬虫发现都还在）
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      const anchor = (e.target as HTMLElement | null)?.closest?.('a');
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== '_self') return;
+
+      const href = anchor.getAttribute('href');
+      if (!href) return;
+
+      if (href.startsWith('#')) {
+        e.preventDefault();
+        navigate(href);
+        return;
+      }
+      if (href.startsWith('/') && !href.startsWith('//')) {
+        e.preventDefault();
+        navigate(href);
+      }
+    };
+
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
   }, []);
 
   const goHome = () => {
-    window.location.hash = '';
-    setView('home');
+    navigate('/app');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -96,7 +119,7 @@ function AppContent() {
       <main>
         {view === 'home' && (
           <>
-            <Hero onStartClick={() => setIsAuthOpen(true)} onLearnMore={() => (window.location.hash = '#blog')} />
+            <Hero onStartClick={() => setIsAuthOpen(true)} onLearnMore={() => navigate('/blog')} />
 
             <section className="py-12 border-y border-black/5 dark:border-white/5 bg-black/[0.01] dark:bg-white/[0.01]">
               <div className="max-w-7xl mx-auto px-6">

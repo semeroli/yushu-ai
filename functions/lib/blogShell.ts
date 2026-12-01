@@ -1,0 +1,156 @@
+/**
+ * /blog 与 /blog/<slug> 共用的「外壳 + 元信息」工具。
+ *
+ * 为什么要服务端注入：
+ *   博客原本是纯前端渲染，文章地址还是 /app#post/xxx —— 井号后面的内容不会发给服务器，
+ *   谷歌只能看到 /app 一个空壳，96 篇文章一篇都进不了索引。
+ *   现在每篇文章有自己的地址，服务器直接把 <title> / 描述 / og 写进 HTML：
+ *   不执行 JS 也能读到；<noscript> 里再放一段正文摘要与文章链接，给不跑 JS 的抓取器兜底。
+ *
+ * 三条硬规则：
+ *   1. 一律 HTML 转义 —— 标题、摘要、正文都是老师在后台填的不可信输入。
+ *   2. 文章不存在 → 真 404 + noindex。**不能**把 404 装成 200（soft 404 会被降权）。
+ *   3. 数据库报错 → 200 + 通用信息。失败要「开放」：一次查库抖动不该把已被收录的文章
+ *      全盖上 404 一次性踢出索引。
+ */
+import type { D1Database, Fetcher } from '@cloudflare/workers-types';
+
+export interface ShellEnv {
+  ASSETS: Fetcher;
+  DB: D1Database;
+}
+
+/** 站点固定信息：标题后缀、默认描述与默认分享图 */
+export const SITE_NAME = '语枢 AI';
+export const SITE_TAGLINE = '让每一堂语文课充满智慧';
+export const SITE_DESC =
+  '语枢 AI 是面向语文教师的 AI 教学助手，提供古诗文鉴赏、教案生成、作文批改与阅读理解四大能力。';
+export const FALLBACK_IMAGE = '/favicon.svg';
+
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** 把文章 HTML 压成纯文本：去脚本/样式/标签，解常见实体，压缩空白 */
+export function htmlToText(html: string, max = 320): string {
+  const text = String(html ?? '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length <= max) return text;
+  return text.slice(0, max).replace(/[，。；、,\s]+\S*$/, '') + '…';
+}
+
+/**
+ * 取 SPA 外壳（含 React 产物）。
+ *
+ * 只 fetch /index.html：那是 Vite 的真实产物；走 /app 会经过 _redirects 重写，
+ * 多绕一层且拿到的仍是同一份内容。
+ */
+export async function loadShell(env: ShellEnv, origin: string): Promise<string | null> {
+  try {
+    const res = await env.ASSETS.fetch(new URL('/index.html', origin).toString());
+    if (!res.ok) return null;
+    const html = await res.text();
+    if (html.length < 1000 || !html.includes('<div id="root"')) return null;
+    return html;
+  } catch (e) {
+    console.error('loadShell failed:', String(e));
+    return null;
+  }
+}
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  /** 规范地址（绝对 URL），用于 canonical 与 og:url */
+  url: string;
+  image?: string | null;
+  /** 例如 'noindex,follow'；正常页面不传 */
+  robots?: string | null;
+  type?: 'website' | 'article';
+  /** 给不执行 JS 的抓取器看的纯 HTML 片段（必须已转义/只含结构标签） */
+  noscript?: string;
+  /** 结构化数据（JSON-LD），会自动做 `<` 转义 */
+  jsonLd?: Record<string, unknown>;
+}
+
+/**
+ * 把元信息注入外壳。缺什么补什么，不依赖模板里原来的占位顺序。
+ */
+export function injectMeta(shell: string, meta: PageMeta, origin: string): string {
+  const title = escapeHtml(meta.title);
+  const desc = escapeHtml(meta.description.trim() || SITE_DESC);
+  const image = meta.image
+    ? /^https?:\/\//i.test(meta.image)
+      ? meta.image
+      : new URL(meta.image, origin).toString()
+    : new URL(FALLBACK_IMAGE, origin).toString();
+
+  let out = shell;
+
+  // 标题：外壳里固定有一处 <title>
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
+
+  // 描述：固定有一处 <meta name="description">
+  const descTag = `<meta name="description" content="${desc}" />`;
+  if (/<meta\s+name="description"[^>]*>/i.test(out)) {
+    out = out.replace(/<meta\s+name="description"[^>]*>/i, descTag);
+  } else {
+    out = out.replace('</head>', `  ${descTag}\n</head>`);
+  }
+
+  const head: string[] = [
+    `<link rel="canonical" href="${escapeHtml(meta.url)}" />`,
+    `<meta property="og:type" content="${meta.type === 'article' ? 'article' : 'website'}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${desc}" />`,
+    `<meta property="og:url" content="${escapeHtml(meta.url)}" />`,
+    `<meta property="og:image" content="${escapeHtml(image)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${title}" />`,
+    `<meta name="twitter:description" content="${desc}" />`,
+  ];
+  if (meta.robots) head.push(`<meta name="robots" content="${escapeHtml(meta.robots)}" />`);
+
+  if (meta.jsonLd) {
+    // JSON-LD 里的 `<` 必须转义，否则 </script> 能提前闭合标签
+    const json = JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c');
+    head.push(`<script type="application/ld+json">${json}</script>`);
+  }
+
+  out = out.replace('</head>', `  ${head.join('\n  ')}\n</head>`);
+
+  if (meta.noscript) {
+    out = out.replace(/(<body[^>]*>)/i, `$1\n<noscript>${meta.noscript}</noscript>`);
+  }
+
+  return out;
+}
+
+/** 统一的 HTML 响应头：不缓存 HTML，保证发文后立刻能被抓到新内容 */
+export function htmlResponse(html: string, status = 200): Response {
+  return new Response(html, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}

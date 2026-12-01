@@ -37,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
     { label: '功能特性', href: '#features' },
     { label: '助手体验', href: '#experience' },
     { label: '方案定价', href: '#pricing' },
-    { label: '博客', href: '#blog' },
+    { label: '博客', href: '/blog' },
   ];
 
   const handleLogout = async () => {
@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
                   >
                     {user.role === 'admin' && (
                       <a
-                        href="#admin"
+                        href="/admin"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2 px-4 py-2.5 text-sm text-link dark:text-white/80 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
                       >
@@ -146,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
             {user ? (
               <>
                 {user.role === 'admin' && (
-                  <a href="#admin" className="text-lg font-medium text-emerald-600 dark:text-emerald-400" onClick={() => setIsMobileMenuOpen(false)}>管理后台</a>
+                  <a href="/admin" className="text-lg font-medium text-emerald-600 dark:text-emerald-400" onClick={() => setIsMobileMenuOpen(false)}>管理后台</a>
                 )}
                 <button onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }} className="w-full py-3 bg-red-500/10 text-red-500 font-semibold rounded-xl">退出登录（{user.email}）</button>
               </>

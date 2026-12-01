@@ -1,4 +1,9 @@
+# 语枢 AI · robots.txt
+# ⚠️ 线上这份会被 Cloudflare 的「托管 robots.txt」合并：它会追加一批 AI 爬虫的
+#    Disallow，其中包含 Baiduspider。要让百度抓取，需在 Cloudflare 控制台关掉托管 robots。
+
 User-agent: *
 Allow: /
 
-Sitemap: https://yushuai.de5.net/sitemap.xml
+# 站点地图由 functions/sitemap.xml.ts 动态生成（域名取自当前请求，新文章自动收录）
+Sitemap: https://aiyushu.de5.net/sitemap.xml
