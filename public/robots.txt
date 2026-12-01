@@ -1,6 +1,14 @@
 # 语枢 AI · robots.txt
-# ⚠️ 线上这份会被 Cloudflare 的「托管 robots.txt」合并：它会追加一批 AI 爬虫的
-#    Disallow，其中包含 Baiduspider。要让百度抓取，需在 Cloudflare 控制台关掉托管 robots。
+#
+# 全站允许抓取。百度、必应、谷歌一视同仁。
+#
+# 历史坑（2026-12-01 已解决，留作备忘）：
+#   Cloudflare 的「Bot Preference Sync / 托管 robots.txt」曾在这份文件**前面**插入
+#   约 2600 字节、34 个 User-agent 段，其中含 `Baiduspider: Disallow: /`，
+#   等于把百度整站挡在门外，而文件本身看起来完全正常。
+#   已在 Cloudflare 后台关掉该同步（域级：de5.net），现在线上就是本文件，
+#   271 字节。若哪天又发现 robots.txt 变大、或搜到 "Cloudflare Managed content"，
+#   就是那个开关被重新打开了。
 
 User-agent: *
 Allow: /
