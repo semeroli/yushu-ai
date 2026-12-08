@@ -13,53 +13,22 @@
  * 编辑现有文章时点「一键转存正文图片」，本接口把所有外链图片批量拉回 R2，
  * 再把替换后的 html 写回文章，彻底摆脱对第三方图床的依赖。
  */
-import type { PagesFunction } from '@cloudflare/workers-types';
-import type { R2Bucket } from '@cloudflare/workers-types';
+import type { PagesFunction, R2Bucket } from '@cloudflare/workers-types';
 import { AuthEnv, getCurrentUser, json } from '../../lib/auth';
+import { fetchImageSafely, storeImage } from '../../lib/safeImageFetch';
 
 interface RehostEnv extends AuthEnv {
   BUCKET?: R2Bucket;
 }
 
-const MAX_BYTES = 5 * 1024 * 1024;
+/** 单篇正文最多转存 20 张图，避免一次请求把 Workers 拖到超时 */
+const MAX_IMAGES = 20;
 
-function genKey(type: string): string {
-  const ext = type.split('/')[1].replace('jpeg', 'jpg').replace('+xml', '');
-  return `blog-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-}
-
-/** 拉取外链图片 → R2，成功返回站内地址，失败返回 null（不抛错） */
+/** 安全拉取外链图片 → R2，成功返回站内地址，失败返回 null（不抛错、不回显细节） */
 async function fetchOne(url: string, bucket: R2Bucket): Promise<string | null> {
-  let u: URL;
-  try {
-    u = new URL(url);
-  } catch {
-    return null;
-  }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-
-  let upstream: Response;
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 10000);
-    upstream = await fetch(u.toString(), {
-      signal: ctrl.signal,
-      redirect: 'follow',
-      headers: { 'User-Agent': 'yushu-blog-media/1.0' },
-    });
-    clearTimeout(timer);
-  } catch {
-    return null;
-  }
-  if (!upstream.ok) return null;
-  const ct = (upstream.headers.get('content-type') || '').toLowerCase();
-  if (!ct.startsWith('image/')) return null;
-  const bytes = new Uint8Array(await upstream.arrayBuffer());
-  if (bytes.length > MAX_BYTES) return null;
-
-  const key = genKey(ct);
-  await bucket.put(key, bytes, { httpMetadata: { contentType: ct } });
-  return '/api/blog-media/' + key;
+  const img = await fetchImageSafely(url);
+  if (!img) return null;
+  return storeImage(bucket, img);
 }
 
 export const onRequestPost: PagesFunction<RehostEnv> = async ({ request, env }) => {
@@ -88,16 +57,16 @@ export const onRequestPost: PagesFunction<RehostEnv> = async ({ request, env }) 
 
   let total = 0;
   let ok = 0;
+  let skippedByLimit = 0;
   let failed: string[] = [];
   let next = html;
 
   for (const { src } of matches) {
     if (!src) continue;
     // 本站地址 / dataURL 跳过
-    if (src.startsWith('/api/blog-media/') || src.startsWith('data:') || src.startsWith('blob:')) {
-      continue;
-    }
+    if (src.startsWith('/api/blog-media/') || src.startsWith('data:') || src.startsWith('blob:')) continue;
     if (!/^https?:\/\//i.test(src)) continue;
+    if (total >= MAX_IMAGES) { skippedByLimit++; continue; }
     total++;
     const localUrl = await fetchOne(src, env.BUCKET);
     if (localUrl) {
@@ -109,7 +78,7 @@ export const onRequestPost: PagesFunction<RehostEnv> = async ({ request, env }) 
     }
   }
 
-  return json({ html: next, total, ok, failed }, 200);
+  return json({ html: next, total, ok, failed, skipped_by_limit: skippedByLimit }, 200);
 };
 
 export const onRequest: PagesFunction<RehostEnv> = async (ctx) => {

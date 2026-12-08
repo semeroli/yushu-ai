@@ -23,13 +23,11 @@ export const onRequestGet: PagesFunction<MediaEnv> = async ({ params, env, reque
 
   const obj = await env.BUCKET.get(key);
   if (!obj) {
-    // 诊断：R2 没有这个对象（或 R2 未绑定）时，把完整请求路径写进响应体，
-    // 方便定位「路径是否被 SPA 兜底截胡」与「key 是否匹配」两类问题。
-    const url = new URL(request.url);
-    return new Response(
-      `Not Found: key="${key}" bucket_bound=${env.BUCKET ? 'yes' : 'no'} path=${url.pathname}`,
-      { status: 404 }
-    );
+    // 不回显 key / 路径 / 绑定状态，避免把内部结构反射给外部
+    return new Response('Not Found', {
+      status: 404,
+      headers: { 'X-Content-Type-Options': 'nosniff' },
+    });
   }
   const ct = obj.httpMetadata?.contentType || 'application/octet-stream';
   return new Response(obj.body, {

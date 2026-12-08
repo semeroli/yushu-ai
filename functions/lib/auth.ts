@@ -15,7 +15,9 @@ export interface SessionUser {
 }
 
 const PBKDF2_ITERATIONS = 100000;
-const SESSION_MAX_AGE = 7 * 24 * 3600; // 7 天
+/** 会话有效期：24 小时。缩短令牌泄露后的可用窗口；完整撤销需 D1 会话表，另议。 */
+export const SESSION_TTL_MS = 24 * 3600 * 1000;
+const SESSION_MAX_AGE = SESSION_TTL_MS / 1000;
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');

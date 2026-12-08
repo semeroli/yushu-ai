@@ -10,6 +10,10 @@
  * - IP 级别速率限制 + 安全响应头
  */
 
+import type { PagesFunction } from '@cloudflare/workers-types';
+import type { AuthEnv } from '../lib/auth';
+import { getCurrentUser } from '../lib/auth';
+
 const ZHIPU_BASE = 'https://open.bigmodel.cn/api/paas/v4';
 const MODELSCOPE_BASE = 'https://api-inference.modelscope.cn/v1';
 
@@ -159,7 +163,7 @@ function jsonResponse(data: unknown, status: number, extraHeaders: Record<string
 }
 
 // ================== Env ==================
-interface Env {
+interface Env extends AuthEnv {
   AI_PROVIDER?: string;          // 'zhipu'（默认）| 'modelscope'
   ZHIPU_API_KEY?: string;
   ZHIPU_MODEL?: string;          // 普通模式默认模型（如 glm-4-flash）
@@ -174,7 +178,20 @@ interface Env {
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
 
-  // 速率限制
+  // 服务端门禁：前端 AIPortal 本来就要求登录（locked = !user），
+  // 这里补上后端校验，避免任何人绕过 UI 直接烧付费 Key。
+  // 限流放在鉴权之后，未登录请求连计数器都不占。
+  let me = null;
+  try {
+    me = await getCurrentUser(request, env);
+  } catch (e) {
+    console.error('chat auth failed:', String(e));
+  }
+  if (!me) {
+    return jsonResponse({ error: 'UNAUTH', message: '请先登录后再使用 AI 助手。' }, 401);
+  }
+
+  // 速率限制（平台级限流仍建议在 Cloudflare WAF 另配一层）
   const rl = await checkRateLimit(request);
   const rlHeaders: Record<string, string> = {
     'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
@@ -232,7 +249,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     if (!stream) {
       const { res: apiRes, errors } = await openUpstream(ai.base, apiKey, models, { ...payload, stream: false });
       if (!apiRes) {
-        return jsonResponse({ error: 'SERVICE_ERROR', detail: errors.join(' | ').slice(0, 300) }, 502, rlHeaders);
+        return jsonResponse({ error: 'SERVICE_ERROR', message: 'AI 服务暂时不可用，请稍后重试。' }, 502, rlHeaders);
       }
       const data = await apiRes.json() as { choices?: Array<{ message?: { content?: string } }> };
       const content = data.choices?.[0]?.message?.content || '';
@@ -243,7 +260,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const { res: apiRes, errors } = await openUpstream(ai.base, apiKey, models, payload);
 
     if (!apiRes || !apiRes.body) {
-      return jsonResponse({ error: 'SERVICE_ERROR', detail: errors.join(' | ').slice(0, 300) }, 502, rlHeaders);
+      return jsonResponse({ error: 'SERVICE_ERROR', message: 'AI 服务暂时不可用，请稍后重试。' }, 502, rlHeaders);
     }
 
     // 将上游 SSE 直接透传给客户端：直接返回上游响应体，

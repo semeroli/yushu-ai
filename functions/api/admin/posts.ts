@@ -60,8 +60,9 @@ export const onRequestGet: PagesFunction<AdminPostsEnv> = async ({ request, env 
   try {
     const res = await env.DB.prepare('SELECT * FROM posts ORDER BY updated_at DESC').all();
     return json(res.results || [], 200);
-  } catch (e: any) {
-    return json({ error: 'DB_ERROR', message: String(e?.message || e) }, 500);
+  } catch (e) {
+    console.error('admin posts GET error:', e);
+    return json({ error: 'DB_ERROR' }, 500);
   }
 };
 

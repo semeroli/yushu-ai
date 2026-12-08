@@ -2,4 +2,9 @@
 node_modules
 dist
 .env
+.dev.vars
 .DS_Store
+*.log
+_t.txt
+_b.txt
+_seo_build/

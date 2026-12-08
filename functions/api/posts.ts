@@ -33,9 +33,10 @@ export const onRequestGet: PagesFunction<PostsEnv> = async ({ request, env }) =>
       .bind('published')
       .all();
     return json(res.results || [], 200);
-  } catch (e: any) {
+  } catch (e) {
+    // 详情只写日志：生产环境不把数据库错误信息回给客户端
     console.error('posts GET error:', e);
-    return json({ error: 'DB_ERROR', message: String(e?.message || e) }, 500);
+    return json({ error: 'DB_ERROR' }, 500);
   }
 };
 

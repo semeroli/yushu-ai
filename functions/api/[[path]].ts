@@ -4,6 +4,10 @@
  * 平台: Cloudflare Pages
  */
 
+import type { PagesFunction } from '@cloudflare/workers-types';
+import type { AuthEnv } from '../lib/auth';
+import { getCurrentUser } from '../lib/auth';
+
 const ZHIPU_BASE = 'https://open.bigmodel.cn/api/paas/v4';
 const MODELSCOPE_BASE = 'https://api-inference.modelscope.cn/v1';
 
@@ -176,7 +180,7 @@ const TOOL_PROMPTS: Record<ToolType, string> = {
 
 // 旧的 OCR 专用提示词已合并到主流程，不再单独使用
 
-interface Env {
+interface Env extends AuthEnv {
   AI_PROVIDER?: string;          // 'zhipu'（默认）| 'modelscope'
   ZHIPU_API_KEY?: string;
   ZHIPU_MODEL?: string;          // 纯文本 / 对话默认模型（如 glm-4-flash）
@@ -237,12 +241,56 @@ async function callOpenAI(
   throw new Error(`所有模型均失败：${lastErr || '未知原因'}`);
 }
 
+// 尽力而为的内存限流（每个 isolate 独立，平台级限流请在 Cloudflare WAF 另配）
+const rlStore = new Map<string, { count: number; resetAt: number }>();
+const RL_WINDOW = 60 * 1000;
+const RL_MAX = 20;
+
+function rateLimited(request: Request): boolean {
+  const ip =
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    '127.0.0.1';
+  const now = Date.now();
+  // 顺手清理过期项，避免攻击者用伪造 IP 把 Map 撑大
+  if (rlStore.size > 2000) {
+    for (const [k, v] of rlStore) if (now >= v.resetAt) rlStore.delete(k);
+  }
+  const s = rlStore.get(ip);
+  if (!s || now >= s.resetAt) {
+    rlStore.set(ip, { count: 1, resetAt: now + RL_WINDOW });
+    return false;
+  }
+  s.count++;
+  return s.count > RL_MAX;
+}
+
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
 
+  // 服务端门禁：前端本来就要求登录才能用 AI，这里堵住直接调接口烧 Key 的路
+  let me = null;
+  try {
+    me = await getCurrentUser(request, env);
+  } catch (e) {
+    console.error('generate auth failed:', String(e));
+  }
+  if (!me) {
+    return new Response(JSON.stringify({ error: 'UNAUTH', message: '请先登录后再使用。' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+    });
+  }
+  if (rateLimited(request)) {
+    return new Response(JSON.stringify({ error: 'RATE_LIMITED', message: '请求过于频繁，请稍后再试。' }), {
+      status: 429,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+    });
+  }
+
   const ai = resolveAISettings(env);
   if (!ai.apiKey) {
-    return new Response(JSON.stringify({ error: 'KEY_INVALID', debug: `${ai.keyEnv} not set in env` }), {
+    return new Response(JSON.stringify({ error: 'KEY_INVALID' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -262,6 +310,16 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     if (!prompt?.trim() && !ocrText?.trim() && !images?.length) {
       return new Response(JSON.stringify({ error: 'Missing prompt' }), {
         status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    // 限制单次输入长度，避免超长 prompt 把额度一次烧光
+    const totalChars =
+      String(prompt || '').length + String(ocrText || '').length +
+      (images || []).reduce((n, s) => n + String(s || '').length, 0);
+    if (totalChars > 60000) {
+      return new Response(JSON.stringify({ error: 'INPUT_TOO_LARGE' }), {
+        status: 413,
         headers: { 'Content-Type': 'application/json' },
       });
     }
@@ -336,7 +394,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     });
   } catch (error) {
     console.error('Generate function error:', error);
-    return new Response(JSON.stringify({ error: 'Internal Server Error', message: String(error) }), {
+    return new Response(JSON.stringify({ error: 'Internal Server Error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
