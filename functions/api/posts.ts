@@ -36,11 +36,20 @@ export const onRequestGet: PagesFunction<PostsEnv> = async ({ request, env }) =>
     const baseSql = `SELECT id, slug, title, excerpt, cover_image, published_at, updated_at
        FROM posts WHERE status = ? ORDER BY published_at DESC, updated_at DESC`;
 
-    const res = limit
-      ? await env.DB.prepare(baseSql + ' LIMIT ? OFFSET ?').bind('published', limit, offset).all()
-      : await env.DB.prepare(baseSql).bind('published').all();
+    // 三种情况分开写：
+    //   limit 有值        → 常规分页
+    //   只有 offset 有值  → SQLite 用 LIMIT -1 表示「不限条数」，只跳过前 offset 条
+    //   两个都没有        → 原样全量（保持老调用方行为）
+    let res;
+    if (limit) {
+      res = await env.DB.prepare(baseSql + ' LIMIT ? OFFSET ?').bind('published', limit, offset).all();
+    } else if (offset) {
+      res = await env.DB.prepare(baseSql + ' LIMIT -1 OFFSET ?').bind('published', offset).all();
+    } else {
+      res = await env.DB.prepare(baseSql).bind('published').all();
+    }
 
-    if (!limit) return json(res.results || [], 200);
+    if (!limit && !offset) return json(res.results || [], 200);
 
     // 前端要算总页数。总数放在响应头，body 仍是数组——老调用方读法不变。
     const countRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM posts WHERE status = ?')

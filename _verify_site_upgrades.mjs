@@ -63,6 +63,10 @@ function makeDB() {
         all: async () => {
           if (/FROM users/i.test(s)) return { results: USERS };
           if (/COUNT\(\*\)/i.test(s)) return { results: [{ c: published.length }] };
+          if (/LIMIT -1 OFFSET \?/i.test(s)) {
+            const offset = Number(args[1]) || 0;
+            return { results: published.slice(offset) };
+          }
           if (/LIMIT \? OFFSET \?/i.test(s)) {
             const limit = Number(args[1]) || 0;
             const offset = Number(args[2]) || 0;
@@ -223,6 +227,15 @@ const capRes = await postsMod.onRequestGet({
   env: makeEnv(),
 });
 check('limit 被夹到 100 以内（不炸库）', capRes.status === 200, 'status=' + capRes.status);
+
+// 只给 offset 不给 limit：SQLite 用 LIMIT -1 表示不限条数，语义必须完整
+const offRes = await postsMod.onRequestGet({
+  request: new Request(`${ORIGIN}/api/posts?offset=1`),
+  env: makeEnv(),
+});
+const offBody = await offRes.json();
+check('只给 offset 时也跳过分页位（LIMIT -1 OFFSET）', Array.isArray(offBody) && offBody.length === 1, 'got ' + (Array.isArray(offBody) ? offBody.length : 'non-array'));
+check('只给 offset 时仍带 X-Total-Count', offRes.headers.get('X-Total-Count') === '2', 'got ' + offRes.headers.get('X-Total-Count'));
 
 // ---------- 6. 备份端点 ----------
 const anonRes = await backupMod.onRequestGet({

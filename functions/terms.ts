@@ -80,7 +80,7 @@ const BODY = `
   <p>本条款适用中华人民共和国法律。因本站产生的争议，双方应友好协商解决。</p>
 
   <h2>九、联系方式</h2>
-  <p>与条款相关的问题请联系：<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+  <!--email_off--><p>与条款相关的问题请联系：<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p><!--/email_off-->
 
   <footer>语枢 AI · 让每一堂语文课充满智慧　·　<a href="/privacy">隐私政策</a>　·　<a href="/">返回首页</a></footer>
 </div>

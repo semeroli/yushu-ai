@@ -86,7 +86,7 @@ const BODY = `
   <p>本政策如发生实质性变更，会在本页更新并标注日期。继续使用本站即视为接受更新后的政策。</p>
 
   <h2>十、联系方式</h2>
-  <p>隐私相关问题请联系：<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+  <!--email_off--><p>隐私相关问题请联系：<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p><!--/email_off-->
 
   <footer>语枢 AI · 让每一堂语文课充满智慧　·　<a href="/terms">服务条款</a>　·　<a href="/">返回首页</a></footer>
 </div>
