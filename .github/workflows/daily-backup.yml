@@ -1,0 +1,112 @@
+# 语枢 AI · 每日数据备份
+#
+# 为什么要有：233 篇文章与账号数据只存在一个 D1 库里。D1 自带的 Time Travel
+# 在免费计划只回溯 7 天（付费 30 天），一旦超过窗口、或数据库/账户本身出问题，
+# 就没有站外副本可拿。这个任务每天把一份完整 JSON 拉到 GitHub 侧存着。
+#
+# 三重校验（都是「备份了但其实什么都没备」的典型失败）：
+#   ① HTTP 必须是 200，且响应体 ≥ 100KB
+#   ② counts.posts ≥ 200、users ≥ 1，且 posts 实际条数与 counts 一致
+#   ③ users 里绝不能出现 password_hash —— 有就说明脱敏失效，宁可失败也不留档
+# 任一不满足就红，不会把空壳/半截文件当成功。
+
+name: 每日数据备份
+
+on:
+  schedule:
+    # 19:00 UTC = 北京时间次日 03:00，避开白天访问高峰
+    - cron: '0 19 * * *'
+  workflow_dispatch: {}        # 支持手动点一下立即跑
+
+permissions:
+  contents: read               # 只读仓库，不需要写权限
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://aiyushu.de5.net
+
+    steps:
+      - name: 拉取备份
+        env:
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_TOKEN:-}" ]; then
+            echo "::error::仓库没有配置 BACKUP_TOKEN secret（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+
+          STAMP=$(date -u +%Y-%m-%d)
+          mkdir -p out
+          FILE="out/yushu-backup-${STAMP}.json"
+          CODE=000
+
+          for i in 1 2 3; do
+            CODE=$(curl -sS -o "${FILE}" -w '%{http_code}' --max-time 180 \
+                    -H "X-Backup-Token: ${BACKUP_TOKEN}" \
+                    "${SITE}/api/admin/backup" || echo 000)
+            echo "第 ${i} 次尝试：HTTP ${CODE}"
+            [ "${CODE}" = "200" ] && break
+            sleep 20
+          done
+
+          if [ "${CODE}" != "200" ]; then
+            echo "::error::备份接口返回 ${CODE}（403=令牌不对或被 WAF 拦，5xx=数据库异常）"
+            head -c 300 "${FILE}" || true
+            exit 1
+          fi
+
+          SIZE=$(wc -c < "${FILE}")
+          echo "文件大小：${SIZE} 字节"
+          if [ "${SIZE}" -lt 100000 ]; then
+            echo "::error::响应体只有 ${SIZE} 字节，疑似空库或半截响应，拒绝留档"
+            exit 1
+          fi
+
+          # ①② 结构与条数
+          jq -e '(.counts.posts >= 200) and ((.users | length) >= 1)
+                 and (.posts | length) == .counts.posts
+                 and ([.posts[] | has("content_html") and has("slug")] | all)' "${FILE}" \
+            || { echo "::error::备份内容不合格（文章数不足或字段缺失）"; exit 1; }
+
+          # ③ 脱敏必须干净
+          jq -e '[.users[] | has("password_hash") or has("password") or has("salt")] | any | not' "${FILE}" \
+            || { echo "::error::用户表里出现密码字段，脱敏失效，拒绝留档"; exit 1; }
+
+          echo "POSTS=$(jq -r '.counts.posts' "${FILE}")" >> "$GITHUB_ENV"
+          echo "USERS=$(jq -r '.counts.users' "${FILE}")" >> "$GITHUB_ENV"
+          echo "LIMITLESS=$(jq -r '[.posts[] | select((.content_html // "") == "")] | length' "${FILE}")" >> "$GITHUB_ENV"
+
+      - name: 汇总到运行页
+        run: |
+          {
+            echo "### 备份完成 · $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo ""
+            echo "| 项目 | 数值 |"
+            echo "|---|---|"
+            echo "| 文章 | ${POSTS} 篇（含草稿） |"
+            echo "| 用户 | ${USERS} 个（已剔除密码字段） |"
+            echo "| 正文为空的文章 | ${LIMITLESS} 篇 |"
+            echo "| 文件 | yushu-backup-$(date -u +%F).json |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 存档（保留 90 天）
+        uses: actions/upload-artifact@v4
+        with:
+          name: yushu-backup-${{ github.run_id }}
+          path: out/*.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: 保留当天最新一份（30 天滚动）
+        # 单独一份固定名字的存档，方便随时点进 Actions 直接下载"最近一次"
+        uses: actions/upload-artifact@v4
+        with:
+          name: yushu-backup-latest
+          path: out/*.json
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: error
