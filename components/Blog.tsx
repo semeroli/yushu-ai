@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { MotionDiv } from '../lib/motion';
 import { navigate } from '../lib/router';
@@ -43,31 +43,61 @@ function pageWindow(current: number, total: number): (number | '...')[] {
 export const Blog: React.FC = () => {
   const { user } = useAuth();
   const [posts, setPosts] = useState<PostSummary[]>([]);
+  const [total, setTotal] = useState(0);
   const [busy, setBusy] = useState(true);
+  const [fetching, setFetching] = useState(false);
   const [err, setErr] = useState('');
   const [page, setPage] = useState(1);
   const listRef = useRef<HTMLDivElement | null>(null);
 
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // 文章数变少时（例如管理员删了文章）当前页可能越界，这里夹一下而不是让列表空白
+  const safePage = Math.min(Math.max(page, 1), totalPages);
+
+  /**
+   * 按页向后端要数据。
+   * 以前是一次拿全部 233 篇（118KB）再在前端切页，文章越多越慢；
+   * 现在只取当前这 9 篇，总数从 X-Total-Count 响应头读。
+   */
   useEffect(() => {
-    setBusy(true);
-    fetch('/api/posts')
-      .then((r) => (r.ok ? r.json() : Promise.reject('HTTP ' + r.status)))
-      .then((d) => setPosts(Array.isArray(d) ? d : []))
-      .catch((e) => setErr('文章加载失败：' + String(e)))
-      .finally(() => setBusy(false));
-  }, []);
+    let cancelled = false;
+    setFetching(true);
+    const offset = (safePage - 1) * PAGE_SIZE;
+    fetch(`/api/posts?limit=${PAGE_SIZE}&offset=${offset}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const header = r.headers.get('X-Total-Count');
+        const data = await r.json();
+        return {
+          list: Array.isArray(data) ? data : [],
+          total: header != null && Number.isFinite(parseInt(header, 10)) ? parseInt(header, 10) : null,
+        };
+      })
+      .then(({ list, total: t }) => {
+        if (cancelled) return;
+        setPosts(list);
+        // 响应头缺失时退回"当前页条数"，至少不会让页码全乱
+        setTotal(t ?? list.length);
+        setErr('');
+      })
+      .catch((e) => {
+        if (!cancelled) setErr('文章加载失败：' + String(e));
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setBusy(false);
+        setFetching(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [safePage]);
 
   const fmt = (ts: number | null) =>
     ts ? new Date(ts).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
-  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-  // 文章数变少时（例如管理员删了文章）当前页可能越界，这里夹一下而不是让列表空白
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-
-  const pagePosts = useMemo(
-    () => posts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [posts, safePage],
-  );
+  // 后端已经分页，这里直接用
+  const pagePosts = posts;
 
   const gotoPage = (next: number) => {
     const target = Math.min(Math.max(next, 1), totalPages);
@@ -121,7 +151,11 @@ export const Blog: React.FC = () => {
           <>
             <div
               ref={listRef}
-              className="scroll-mt-28 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              // 翻页时不把旧列表整块撤掉（会闪一下白），只做半透明
+              className={
+                'scroll-mt-28 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 transition-opacity duration-200' +
+                (fetching ? ' opacity-50' : '')
+              }
             >
               {pagePosts.map((p, i) => (
                 <MotionDiv
@@ -138,6 +172,9 @@ export const Blog: React.FC = () => {
                         src={p.cover_image}
                         alt={p.title}
                         loading="lazy"
+                        // 列表卡片图整页有 9 张，交给浏览器异步解码，别抢占主线程
+                        decoding="async"
+                        fetchPriority="low"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
@@ -166,7 +203,7 @@ export const Blog: React.FC = () => {
             {totalPages > 1 && (
               <div className="mt-10 pt-6 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-xs text-link/45 dark:text-white/45">
-                  共 {posts.length} 篇 · 第 <span className="font-semibold text-link/70 dark:text-white/70">{safePage}</span> / {totalPages} 页
+                  共 {total} 篇 · 第 <span className="font-semibold text-link/70 dark:text-white/70">{safePage}</span> / {totalPages} 页
                 </p>
 
                 <nav aria-label="文章分页" className="flex items-center gap-1.5">

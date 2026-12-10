@@ -13,6 +13,7 @@
  * 兜底原则：任何异常都 context.next() 退回应用，绝不让首页 500。
  */
 import type { PagesFunction } from '@cloudflare/workers-types';
+import { websiteLd } from './lib/blogShell';
 
 interface RootEnv {
   ASSETS: Fetcher;
@@ -34,7 +35,14 @@ export const onRequestGet: PagesFunction<RootEnv> = async (context) => {
 
     // 两道校验：必须是 HTML，且正文足够长（别把空壳/错误页当首页发出去）
     if (res.ok && ct.includes('text/html') && html.length > 5000) {
-      return new Response(html, {
+      // 首页补一份 WebSite 结构化数据：让 AI 搜索引擎知道"语枢 AI"是什么站。
+      // 落地页是静态文件，这里用字符串注入，不引入 DB 依赖。
+      const ld = JSON.stringify(websiteLd(url.origin)).replace(/</g, '\\u003c');
+      const withLd = html.replace(
+        '</head>',
+        `  <script type="application/ld+json">${ld}</script>\n</head>`,
+      );
+      return new Response(withLd, {
         status: 200,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',

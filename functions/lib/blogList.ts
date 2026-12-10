@@ -11,7 +11,15 @@
  * 查库失败就发一个没有文章清单、但标题描述正确的列表页。
  */
 import type { ShellEnv } from './blogShell';
-import { SITE_NAME, escapeHtml, htmlResponse, injectMeta, loadShell } from './blogShell';
+import {
+  SITE_NAME,
+  breadcrumbLd,
+  escapeHtml,
+  htmlResponse,
+  injectMeta,
+  loadShell,
+  websiteLd,
+} from './blogShell';
 
 export const LIST_TITLE = '博客 · 教学札记';
 export const LIST_DESC =
@@ -25,11 +33,14 @@ interface ListRow {
 
 async function listPosts(env: ShellEnv): Promise<ListRow[]> {
   try {
+    // LIMIT 500：原先是 200，文章涨到 233 篇后，noscript 里的文章清单
+    // 静默少了 33 条（不跑 JS 的抓取器看不到这些链接）。500 足够未来两年增长，
+    // 真到上限时 sitemap 仍是全量的，不会漏收录。
     const res = await env.DB.prepare(
       `SELECT slug, title, excerpt FROM posts
        WHERE status = 'published'
        ORDER BY published_at DESC, updated_at DESC
-       LIMIT 200`,
+       LIMIT 500`,
     ).all<ListRow>();
     return res.results ?? [];
   } catch (e) {
@@ -65,6 +76,13 @@ export async function renderListPage(env: ShellEnv, origin: string): Promise<Res
       description: LIST_DESC,
       url: origin + '/blog',
       type: 'website',
+      jsonLd: [
+        websiteLd(origin),
+        breadcrumbLd([
+          { name: SITE_NAME, url: origin + '/' },
+          { name: LIST_TITLE, url: origin + '/blog' },
+        ]),
+      ],
       noscript,
     },
     origin,

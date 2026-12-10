@@ -21,6 +21,7 @@ import {
   SITE_DESC,
   SITE_NAME,
   ShellEnv,
+  breadcrumbLd,
   escapeHtml,
   htmlResponse,
   htmlToText,
@@ -160,7 +161,15 @@ export const onRequest: PagesFunction<ShellEnv> = async (context) => {
       url: pageUrl,
       image: row.cover_image,
       type: 'article',
-      jsonLd,
+      // BlogPosting 之外再挂一条面包屑：首页 › 博客 › 本文
+      jsonLd: [
+        jsonLd,
+        breadcrumbLd([
+          { name: SITE_NAME, url: origin + '/' },
+          { name: '博客', url: origin + '/blog' },
+          { name: row.title, url: pageUrl },
+        ]),
+      ],
       noscript:
         `<h1>${escapeHtml(row.title)}</h1>` +
         (description ? `<p>${escapeHtml(description)}</p>` : '') +

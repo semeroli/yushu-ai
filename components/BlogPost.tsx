@@ -109,6 +109,10 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
           <img
             src={post.cover_image}
             alt={post.title}
+            // 文章封面在首屏最显眼的位置：要它尽早上屏（fetchPriority=high），
+            // 而不是 lazy —— 首屏图加 lazy 反而会让它等布局完成才开始下载。
+            fetchPriority="high"
+            decoding="async"
             className="w-full aspect-[16/9] object-cover rounded-2xl mb-8 border border-black/10 dark:border-white/10"
           />
         )}

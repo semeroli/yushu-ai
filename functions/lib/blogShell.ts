@@ -85,8 +85,12 @@ export interface PageMeta {
   type?: 'website' | 'article';
   /** 给不执行 JS 的抓取器看的纯 HTML 片段（必须已转义/只含结构标签） */
   noscript?: string;
-  /** 结构化数据（JSON-LD），会自动做 `<` 转义 */
-  jsonLd?: Record<string, unknown>;
+  /**
+   * 结构化数据（JSON-LD），自动做 `<` 转义。
+   * 支持数组：一页可以同时声明 BlogPosting + BreadcrumbList（后者帮 AI 搜索引擎
+   * 理清"这篇文章在站内哪一层"，ChatGPT / 豆包这类抓取器读得懂）。
+   */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 /**
@@ -130,8 +134,11 @@ export function injectMeta(shell: string, meta: PageMeta, origin: string): strin
 
   if (meta.jsonLd) {
     // JSON-LD 里的 `<` 必须转义，否则 </script> 能提前闭合标签
-    const json = JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c');
-    head.push(`<script type="application/ld+json">${json}</script>`);
+    const blocks = Array.isArray(meta.jsonLd) ? meta.jsonLd : [meta.jsonLd];
+    for (const block of blocks) {
+      const json = JSON.stringify(block).replace(/</g, '\\u003c');
+      head.push(`<script type="application/ld+json">${json}</script>`);
+    }
   }
 
   out = out.replace('</head>', `  ${head.join('\n  ')}\n</head>`);
@@ -153,4 +160,46 @@ export function htmlResponse(html: string, status = 200): Response {
       'X-Content-Type-Options': 'nosniff',
     },
   });
+}
+
+/**
+ * 面包屑结构化数据：首页 › 博客 › 文章。
+ *
+ * 为什么值得加：谷歌用它替换搜索结果里的 URL 小字（显示成层级路径），
+ * 点击率会好一点；AI 搜索引擎也靠它判断"这一页在站内的位置"，
+ * 比一堆孤立的文章页更好归类。层级必须与页面真实路径一致，不能编。
+ */
+export function breadcrumbLd(
+  items: { name: string; url: string }[],
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      item: it.url,
+    })),
+  };
+}
+
+/**
+ * 站点级结构化数据（WebSite）。
+ *
+ * 只声明"这个站是谁、讲什么语言"，**不加 SearchAction**：
+ * 语枢没有站内搜索框，声明一个指向不存在搜索的 action 属于误导，
+ * 谷歌会当作无效数据忽略，反而浪费一次抓取预算。
+ */
+export function websiteLd(origin: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    alternateName: ['语枢', '语枢AI'],
+    url: origin + '/',
+    description: SITE_DESC,
+    inLanguage: 'zh-CN',
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: origin + '/' },
+  };
 }
