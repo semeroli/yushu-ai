@@ -93,16 +93,40 @@ jobs:
             echo "| 文件 | yushu-backup-$(date -u +%F).json |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 存档（保留 90 天）
+      - name: 判断是否月初（决定要不要留长期档）
+        id: meta
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            echo "monthly=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "monthly=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 存档（每天一份，保留 14 天）
+        # 保留策略是按存储额度算出来的，不是随手填的：
+        #   每份约 5.2MB（233 篇 ≈ 342 万字正文）；GitHub 免费账户的存档额度只有 500MB，
+        #   且按「GB·小时」累计。90 天 × 5.2MB ≈ 468MB，会正好顶到天花板 —— 额度满了上传直接失败。
+        #   改成「最近 14 天每天一份 + 每月留一份（见下一步）」，总量约 90MB，留足余量。
         uses: actions/upload-artifact@v4
         with:
           name: yushu-backup-${{ github.run_id }}
           path: out/*.json
-          retention-days: 90
+          retention-days: 14
           if-no-files-found: error
 
-      - name: 保留当天最新一份（30 天滚动）
-        # 单独一份固定名字的存档，方便随时点进 Actions 直接下载"最近一次"
+      - name: 每月一日另存一份长期档（保留一年）
+        # 每天一份只覆盖「最近两周」，长期留痕靠这个：每月 1 号多存一份，保留 365 天。
+        # 一年 12 份 ≈ 62MB，加上每日档也远不到 500MB。
+        if: steps.meta.outputs.monthly == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yushu-backup-monthly-${{ github.run_id }}
+          path: out/*.json
+          retention-days: 365
+          if-no-files-found: error
+
+      - name: 保留最近一次（30 天）
+        # 固定名字，方便随时点进 Actions 直接下载"最近一份"，不用翻找日期
         uses: actions/upload-artifact@v4
         with:
           name: yushu-backup-latest
