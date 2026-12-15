@@ -31,14 +31,16 @@ const BaseModal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) =
 );
 
 // P1 修复: 支付弹窗保留，但标注二维码为示意
+// 2026-12-15：在线支付通道尚未开通、弹窗入口也未接；文案改为如实说明「筹备中」，
+// 不再写「解锁 Gemini 3 Pro / ¥299/年」这类与实际能力、实际供应商都不符的承诺。
 export const PaymentModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => (
-  <BaseModal isOpen={isOpen} onClose={onClose} title="升级专业版">
+  <BaseModal isOpen={isOpen} onClose={onClose} title="专业版（筹备中）">
     <div className="space-y-6 text-center">
       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 flex gap-4 text-left">
         <div className="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center shrink-0"><ShieldCheck className="w-6 h-6 text-white" /></div>
         <div>
-          <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">专业版 / ¥299/年</p>
-          <p className="text-xs text-link/40 dark:text-white/40">解锁 Gemini 3 Pro 更多高级教学资源生成</p>
+          <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">专业版功能筹备中</p>
+          <p className="text-xs text-link/40 dark:text-white/40">在线开通入口尚未上线，目前站内所有功能注册后即可使用</p>
         </div>
       </div>
       <div className="flex flex-col items-center gap-4 py-4">
@@ -53,13 +55,13 @@ export const PaymentModal: React.FC<{ isOpen: boolean; onClose: () => void }> = 
           </div>
         </div>
         <p className="text-xs text-link/30 dark:text-white/30 leading-relaxed">
-          请使用微信扫描二维码，完成支付后<br />
-          发送截图至 <span className="text-emerald-600 dark:text-emerald-400">lablab@qq.com</span><br />
-          我们将在 2 个工作日内开通专业版
+          此二维码仅为界面示意，无法完成支付。<br />
+          正式开通时间与方式会在博客公告，<br />
+          也可发邮件至 <span className="text-emerald-600 dark:text-emerald-400">lablabe@126.com</span> 咨询
         </p>
       </div>
       <button onClick={onClose} className="w-full py-3 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-500 transition-all">
-        我已完成支付，返回
+        关闭
       </button>
     </div>
   </BaseModal>
@@ -87,8 +89,14 @@ export const AuthModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ 
       setError('请输入有效的邮箱地址');
       return;
     }
-    if (password.length < 8) {
-      setError('密码至少 8 位');
+    if (tab === 'register') {
+      // 与服务端 functions/api/auth/register.ts 保持一致：密码至少 10 位
+      if (password.length < 10) {
+        setError('密码至少 10 位');
+        return;
+      }
+    } else if (!password) {
+      setError('请输入密码');
       return;
     }
     setBusy(true);
@@ -142,7 +150,7 @@ export const AuthModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ 
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="密码（至少 8 位）"
+              placeholder={tab === 'login' ? '密码' : '密码（至少 10 位）'}
               autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03] text-sm text-link dark:text-white outline-none focus:border-emerald-500/50"
             />

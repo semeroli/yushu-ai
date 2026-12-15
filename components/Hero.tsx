@@ -18,7 +18,7 @@ export const Hero: React.FC<HeroProps> = ({ onStartClick, onLearnMore }) => {
             <span className="bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-200 bg-clip-text text-transparent">充满智慧之光</span>
           </h1>
           <p className="text-lg md:text-xl text-link/60 dark:text-white/60 mb-12 max-w-2xl mx-auto leading-relaxed">
-            语枢 AI 驱动的专业语文教学辅助工具。从古诗词鉴赏到作文批改，从教案生成到个性化阅读推荐。
+            语枢 AI 驱动的专业语文教学辅助工具。从古诗词鉴赏到作文批改，从教案生成到阅读理解。
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
             <button 

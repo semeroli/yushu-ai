@@ -84,6 +84,10 @@ function AppContent() {
       const href = anchor.getAttribute('href');
       if (!href) return;
 
+      // 不在 SPA 里的真实页面（静态落地页 /、合规页 /privacy /terms）标了 data-native：
+      // 交给浏览器整页跳转，否则会被下面的 pathname 路由兜成 home 视图
+      if (anchor.hasAttribute('data-native')) return;
+
       if (href.startsWith('#')) {
         e.preventDefault();
         navigate(href);
@@ -123,7 +127,7 @@ function AppContent() {
 
             <section className="py-12 border-y border-black/5 dark:border-white/5 bg-black/[0.01] dark:bg-white/[0.01]">
               <div className="max-w-7xl mx-auto px-6">
-                <p className="text-center text-xs uppercase tracking-[0.2em] text-black/20 dark:text-white/20 font-bold mb-10">合作院校与平台 500+ 教育机构信赖之选</p>
+                <p className="text-center text-xs uppercase tracking-[0.2em] text-black/20 dark:text-white/20 font-bold mb-10">教学常用资源平台（外部链接，非合作或背书声明）</p>
                 <div className="flex flex-wrap justify-center items-center gap-12 md:gap-20">
                   {partners.map((partner) => (
                     <a

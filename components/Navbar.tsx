@@ -33,10 +33,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  // 2026-12-15：原「方案定价 → #pricing」全站没有对应区块（也没有在线购买/定价页），
+  // 点了不动；先去掉，等真有定价页再加回来。
   const navItems = [
     { label: '功能特性', href: '#features' },
     { label: '助手体验', href: '#experience' },
-    { label: '方案定价', href: '#pricing' },
     { label: '博客', href: '/blog' },
   ];
 

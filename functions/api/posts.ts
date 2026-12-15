@@ -16,8 +16,9 @@ export const onRequestGet: PagesFunction<PostsEnv> = async ({ request, env }) =>
 
   try {
     if (slug) {
+      // 2026-12-15：公开接口不再回传 author_email（审计 L4：避免把管理员邮箱暴露给任何访客）
       const row = await env.DB.prepare(
-        `SELECT id, slug, title, excerpt, cover_image, content_html, author_email, published_at, updated_at
+        `SELECT id, slug, title, excerpt, cover_image, content_html, published_at, updated_at
          FROM posts WHERE slug = ? AND status = ?`
       )
         .bind(slug, 'published')

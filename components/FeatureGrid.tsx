@@ -1,11 +1,13 @@
 import React from 'react';
-import { BookOpen, Scroll, PenTool, ClipboardCheck, Sparkles, Map } from 'lucide-react';
+import { BookOpen, Scroll, PenTool, Map } from 'lucide-react';
 import { MotionDiv } from '../lib/motion';
 
+// 2026-12-15：文案按当前实际能力改写 —— 产品没有「一键导出多种格式」（只能复制文本）、
+// 也没有「教学成果评估 / 个性化学习路径建议」；第四张卡改成站内真实存在的「阅读理解」工具。
 const features = [
   {
     title: "古诗文鉴赏助手",
-    description: "深度解读诗词意境、逐句赏析古文、辅助理解修辞手法，涵盖中小学必背古诗文全解析。",
+    description: "深度解读诗词意境、逐句赏析古文、辅助理解修辞手法，覆盖中小学常见古诗文篇目。",
     icon: <Scroll className="w-6 h-6 text-orange-400" />,
     className: "md:col-span-2"
   },
@@ -17,14 +19,14 @@ const features = [
   },
   {
     title: "智能教案生成器",
-    description: "AI 驱动的个性化教学方案建议，根据课标自动生成结构化的教案，一键导出多种格式。",
+    description: "说清课题、年级与教学目标，AI 生成结构完整、环节清晰的教案初稿，可复制到自己的文档里继续修改。",
     icon: <Map className="w-6 h-6 text-blue-400" />,
     className: "md:col-span-1"
   },
   {
-    title: "教学成果评估",
-    description: "多维度智能评估学生学习成果和知识掌握情况，生成个性化学习路径建议。",
-    icon: <ClipboardCheck className="w-6 h-6 text-emerald-400" />,
+    title: "阅读理解训练",
+    description: "针对任意文本生成分层问题、参考答案与解析，方便准备课堂练习与课后作业。",
+    icon: <BookOpen className="w-6 h-6 text-emerald-400" />,
     className: "md:col-span-2"
   }
 ];

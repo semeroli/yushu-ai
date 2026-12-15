@@ -9,7 +9,7 @@ interface PostFull {
   excerpt: string | null;
   cover_image: string | null;
   content_html: string;
-  author_email: string | null;
+  // 公开接口不再回传 author_email（审计 L4），作者统一展示为团队署名
   published_at: number | null;
   updated_at: number;
 }
@@ -123,11 +123,9 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="w-4 h-4" /> {fmt(post.published_at)}
           </span>
-          {post.author_email && (
-            <span className="inline-flex items-center gap-1.5">
-              <User className="w-4 h-4" /> {post.author_email}
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5">
+            <User className="w-4 h-4" /> 语枢AI 教学团队
+          </span>
         </div>
 
         {/* 正文：管理员编写的 HTML，直接渲染 */}
