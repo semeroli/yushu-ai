@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { navigate } from '../lib/router';
@@ -18,43 +18,7 @@ type Mode = 'login' | 'register';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * 背景氛围元件（纯装饰，不影响布局与可读性）：
- *   · 光尘：从湖面/玉盘向上浮起的暖金光点，集中在左半幅，不压到右侧卡片上
- *   · 花瓣：几片荷花花瓣自左上缓缓飘落（呼应底图里的荷花）
- * 坐标用百分比随视口自适应，视觉上始终落在左侧景观区。
- */
-const MOTES = [
-  { x: '6%', y: '72%', s: 7, dur: '12s', d: '-2s', rise: '86px', dx: '12px' },
-  { x: '12%', y: '58%', s: 5, dur: '9.5s', d: '-6s', rise: '64px', dx: '-8px' },
-  { x: '18%', y: '80%', s: 8.5, dur: '14s', d: '-9s', rise: '96px', dx: '16px' },
-  { x: '24%', y: '64%', s: 5, dur: '10.5s', d: '-1s', rise: '70px', dx: '-10px' },
-  { x: '30%', y: '78%', s: 6.5, dur: '13s', d: '-7s', rise: '84px', dx: '9px' },
-  { x: '36%', y: '60%', s: 4.5, dur: '9s', d: '-4s', rise: '58px', dx: '-6px' },
-  { x: '42%', y: '74%', s: 7, dur: '12.5s', d: '-11s', rise: '80px', dx: '11px' },
-  { x: '48%', y: '56%', s: 5, dur: '10s', d: '-3s', rise: '66px', dx: '-9px' },
-  { x: '9%', y: '44%', s: 4.5, dur: '11.5s', d: '-8s', rise: '52px', dx: '7px' },
-  { x: '22%', y: '48%', s: 5.5, dur: '13.5s', d: '-5s', rise: '60px', dx: '-12px' },
-  { x: '33%', y: '40%', s: 4.5, dur: '12s', d: '-10s', rise: '50px', dx: '8px' },
-  { x: '45%', y: '34%', s: 4, dur: '14s', d: '-12s', rise: '44px', dx: '-7px' },
-];
-
-/** 大颗柔光斑：比光尘慢一倍，像水汽里的散景光点 */
-const ORBS = [
-  { x: '14%', y: '76%', s: 18, dur: '19s', d: '-5s', rise: '120px', dx: '18px' },
-  { x: '28%', y: '68%', s: 22, dur: '23s', d: '-13s', rise: '150px', dx: '-14px' },
-  { x: '8%', y: '54%', s: 15, dur: '17s', d: '-9s', rise: '100px', dx: '12px' },
-  { x: '40%', y: '62%', s: 20, dur: '21s', d: '-2s', rise: '130px', dx: '-16px' },
-];
-
-const PETALS = [
-  { x: '5%', s: 19, dur: '23s', d: '-6s', px: '64px', pr: '320deg' },
-  { x: '17%', s: 14, dur: '29s', d: '-17s', px: '-38px', pr: '-260deg' },
-  { x: '29%', s: 21, dur: '26s', d: '-11s', px: '48px', pr: '280deg' },
-  { x: '41%', s: 12, dur: '33s', d: '-22s', px: '-30px', pr: '-320deg' },
-  { x: '11%', s: 16, dur: '28s', d: '-24s', px: '-46px', pr: '240deg' },
-];
-
+/** 读地址栏查询参数（读不到返回空串） */
 function param(name: string): string {
   try {
     return new URLSearchParams(window.location.search).get(name) || '';
@@ -63,12 +27,62 @@ function param(name: string): string {
   }
 }
 
-/** 登录成功后回哪里：只认站内相对路径，挡掉 ?next=//evil.com 这类开放重定向 */
+/** 登录成功后的去向：只接受站内路径，挡掉 //evil.com 这类开放重定向，也避免回跳 /login 死循环 */
 function safeNext(): string {
-  const raw = param('next');
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/login')) return '/app';
-  return raw;
+  try {
+    const raw = new URLSearchParams(window.location.search).get('next') || '';
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/login')) return raw;
+  } catch {
+    /* 取不到就回工作台 */
+  }
+  return '/app';
 }
+
+/**
+ * 背景氛围元件（纯装饰，不影响布局与可读性）：
+ *   · 光尘：从湖面/玉盘向上浮起的暖金光点，集中在左半幅，不压到右侧卡片上
+ *   · 花瓣：几片荷花花瓣自左上缓缓飘落（呼应底图里的荷花）
+ * 坐标用百分比随视口自适应，视觉上始终落在左侧景观区。
+ */
+const MOTES = [
+  { x: '5%', y: '74%', s: 9, dur: '8.5s', d: '-1.5s', rise: '130px', dx: '16px' },
+  { x: '11%', y: '60%', s: 6, dur: '7s', d: '-4s', rise: '100px', dx: '-11px' },
+  { x: '17%', y: '82%', s: 10, dur: '9.5s', d: '-6.5s', rise: '145px', dx: '20px' },
+  { x: '23%', y: '66%', s: 6.5, dur: '7.6s', d: '-1s', rise: '108px', dx: '-13px' },
+  { x: '28%', y: '80%', s: 8.5, dur: '9s', d: '-5s', rise: '136px', dx: '12px' },
+  { x: '33%', y: '62%', s: 5.5, dur: '6.6s', d: '-3s', rise: '92px', dx: '-9px' },
+  { x: '38%', y: '76%', s: 9.5, dur: '8.8s', d: '-7.5s', rise: '128px', dx: '15px' },
+  { x: '44%', y: '58%', s: 6, dur: '7.2s', d: '-2s', rise: '98px', dx: '-12px' },
+  { x: '49%', y: '72%', s: 7.5, dur: '9.2s', d: '-8s', rise: '120px', dx: '14px' },
+  { x: '8%', y: '46%', s: 5.5, dur: '8s', d: '-5.5s', rise: '84px', dx: '10px' },
+  { x: '20%', y: '50%', s: 7, dur: '9.4s', d: '-3.5s', rise: '96px', dx: '-14px' },
+  { x: '30%', y: '42%', s: 5.5, dur: '8.2s', d: '-7s', rise: '78px', dx: '10px' },
+  { x: '41%', y: '36%', s: 5, dur: '9.8s', d: '-8.5s', rise: '70px', dx: '-9px' },
+  { x: '52%', y: '64%', s: 6.5, dur: '7.8s', d: '-4.5s', rise: '104px', dx: '13px' },
+  { x: '14%', y: '34%', s: 5, dur: '8.6s', d: '-6s', rise: '66px', dx: '8px' },
+  { x: '36%', y: '52%', s: 6, dur: '9s', d: '-2.5s', rise: '88px', dx: '-11px' },
+];
+
+/** 大颗柔光斑：比光尘慢，像水汽里的散景光点 */
+const ORBS = [
+  { x: '14%', y: '78%', s: 26, dur: '13s', d: '-3s', rise: '170px', dx: '22px' },
+  { x: '27%', y: '70%', s: 34, dur: '16s', d: '-9s', rise: '210px', dx: '-20px' },
+  { x: '7%', y: '56%', s: 22, dur: '12s', d: '-6s', rise: '140px', dx: '16px' },
+  { x: '40%', y: '64%', s: 30, dur: '15s', d: '-1.5s', rise: '190px', dx: '-22px' },
+  { x: '21%', y: '50%', s: 24, dur: '14s', d: '-11s', rise: '155px', dx: '18px' },
+  { x: '48%', y: '72%', s: 20, dur: '17s', d: '-5s', rise: '165px', dx: '-16px' },
+];
+
+const PETALS = [
+  { x: '4%', s: 22, dur: '15s', d: '-4s', px: '78px', pr: '320deg' },
+  { x: '14%', s: 16, dur: '19s', d: '-11s', px: '-52px', pr: '-260deg' },
+  { x: '24%', s: 24, dur: '16s', d: '-7s', px: '64px', pr: '280deg' },
+  { x: '34%', s: 15, dur: '21s', d: '-14s', px: '-44px', pr: '-320deg' },
+  { x: '9%', s: 19, dur: '18s', d: '-16s', px: '-58px', pr: '240deg' },
+  { x: '45%', s: 14, dur: '22s', d: '-9s', px: '50px', pr: '300deg' },
+  { x: '19%', s: 17, dur: '17s', d: '-2s', px: '60px', pr: '-280deg' },
+  { x: '39%', s: 13, dur: '13s', d: '-6s', px: '-40px', pr: '260deg' },
+];
 
 export const LoginPage: React.FC = () => {
   const { user, loading, login, register } = useAuth();
@@ -78,6 +92,62 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const next = useMemo(safeNext, []);
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  // 系统「减少动态效果」时默认走柔和版；用户点一次「仍要观看完整动效」就记住选择
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [motionFull, setMotionFull] = useState(false);
+  useEffect(() => {
+    let saved = '';
+    try {
+      saved = localStorage.getItem('lg-motion') || '';
+    } catch {
+      /* 隐私模式读不到 localStorage 就按默认 */
+    }
+    setMotionFull(saved === 'full');
+    const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const sync = () => setReduceMotion(!!mq && mq.matches);
+    sync();
+    if (!mq) return;
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    // 老 Safari 只有 addListener
+    (mq as unknown as { addListener: (fn: () => void) => void }).addListener(sync);
+    return () => (mq as unknown as { removeListener: (fn: () => void) => void }).removeListener(sync);
+  }, []);
+
+  const enableFullMotion = () => {
+    setMotionFull(true);
+    try {
+      localStorage.setItem('lg-motion', 'full');
+    } catch {
+      /* 存不下也不影响本次 */
+    }
+  };
+
+  // 指针视差：背景氛围层随鼠标轻微偏移；卡片上有一团跟着光标的柔光
+  const onSceneMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = sceneRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    el.style.setProperty('--mx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+    el.style.setProperty('--my', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  };
+  const resetParallax = () => {
+    const el = sceneRef.current;
+    if (!el) return;
+    el.style.setProperty('--mx', '0');
+    el.style.setProperty('--my', '0');
+  };
+  const onCardMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--cx', `${Math.round(e.clientX - r.left)}px`);
+    el.style.setProperty('--cy', `${Math.round(e.clientY - r.top)}px`);
+  };
 
   // 已登录（或刚登录成功）就不再停在登录页
   useEffect(() => {
@@ -144,7 +214,13 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="lg-scene">
+    <div
+      className="lg-scene"
+      ref={sceneRef}
+      data-motion={motionFull ? 'full' : undefined}
+      onPointerMove={onSceneMove}
+      onPointerLeave={resetParallax}
+    >
       <img
         className="lg-bg"
         src="/login/jinan-bg.jpg"
@@ -184,7 +260,8 @@ export const LoginPage: React.FC = () => {
         ))}
       </div>
 
-      <main className="lg-card" data-mode={mode}>
+      <main className="lg-card" data-mode={mode} onPointerMove={onCardMove}>
+        <div className="lg-spot" aria-hidden="true" />
         <div className="lg-seal" aria-hidden="true">语</div>
         {/* key={mode}：切换登录/注册时重放一遍入场编排（输入值在 state 里，不会丢） */}
         <div className="lg-swap" key={mode}>
@@ -261,6 +338,15 @@ export const LoginPage: React.FC = () => {
             )}
           </p>
         </div>
+
+        {reduceMotion && !motionFull && (
+          <p className="lg-motion-hint">
+            已按系统「减少动态效果」自动减弱动效
+            <button type="button" className="lg-motion-btn" onClick={enableFullMotion}>
+              仍要观看完整动效
+            </button>
+          </p>
+        )}
       </main>
 
       <footer className="lg-legal">

@@ -115,6 +115,12 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // 2026-12-21：登录界面已整体移到落地页页首（/ 的 #login），站内入口整页跳过去；
+  // 落地页里已登录的用户会被引导直接进 /app。独立的 /login 页面仍保留可直达。
+  const goLogin = () => {
+    window.location.assign('/#login');
+  };
+
   const partners = [
     { name: '智慧树教育', url: 'https://www.smartedu.cn/' },
     { name: '国家教育平台', url: 'https://jc.pep.com.cn/' },
@@ -130,12 +136,12 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-paper dark:bg-[#050505] text-link dark:text-white transition-colors duration-300 selection:bg-emerald-500/30">
-      <Navbar onAuthClick={() => navigate('/login')} onHome={goHome} />
+      <Navbar onAuthClick={goLogin} onHome={goHome} />
 
       <main>
         {view === 'home' && (
           <>
-            <Hero onStartClick={() => navigate('/login')} onLearnMore={() => navigate('/blog')} />
+            <Hero onStartClick={goLogin} onLearnMore={() => navigate('/blog')} />
 
             <section className="py-12 border-y border-black/5 dark:border-white/5 bg-black/[0.01] dark:bg-white/[0.01]">
               <div className="max-w-7xl mx-auto px-6">
@@ -159,7 +165,7 @@ function AppContent() {
 
             <FeatureGrid />
 
-            <AIPortal onRequireAuth={() => navigate('/login')} />
+            <AIPortal onRequireAuth={goLogin} />
           </>
         )}
 

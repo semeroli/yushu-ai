@@ -27,6 +27,10 @@ const loginSrc = fs.readFileSync('components/LoginPage.tsx', 'utf8');
 const navSrc = fs.readFileSync('components/Navbar.tsx', 'utf8');
 const modalSrc = fs.readFileSync('components/Modals.tsx', 'utf8');
 const routerSrc = fs.readFileSync('lib/router.ts', 'utf8');
+const css = fs.readFileSync('public/login/login.css', 'utf8');
+const landing = fs.readFileSync('public/landing.html', 'utf8');
+const distCss = fs.existsSync(path.join(DIST, 'login/login.css')) ? fs.readFileSync(path.join(DIST, 'login/login.css'), 'utf8') : '';
+const distLanding = fs.existsSync(path.join(DIST, 'landing.html')) ? fs.readFileSync(path.join(DIST, 'landing.html'), 'utf8') : '';
 
 check('找到构建后的主 JS', !!js, src || '缺失');
 
@@ -47,24 +51,25 @@ check('router.ts 注释掉的是旧写法？无遗留 #login 分支', !routerSrc
 check('App 渲染 LoginPage（view === login 时直接返回）', /if \(view === 'login'\)\s*\{\s*return <LoginPage \/>;/.test(appSrc));
 check('App 引入 LoginPage', /import \{ LoginPage \} from '\.\/components\/LoginPage';/.test(appSrc));
 check('App 不再引入 AuthModal', !appSrc.includes('AuthModal'));
-check('App 三处登录入口都跳 /login', (appSrc.match(/navigate\('\/login'\)/g) || []).length >= 3, `${(appSrc.match(/navigate\('\/login'\)/g) || []).length} 处`);
+check('App 的登录/注册/开始入口都走同一函数 goLogin → /#login', (appSrc.match(/onAuthClick=\{goLogin\}/g) || []).length === 1 && (appSrc.match(/onStartClick=\{goLogin\}/g) || []).length === 1 && (appSrc.match(/onRequireAuth=\{goLogin\}/g) || []).length === 1 && appSrc.includes("window.location.assign('/#login')"), 'onAuthClick/onStartClick/onRequireAuth + assign');
 check('Modals.tsx 里的旧 AuthModal 已移除', !modalSrc.includes('AuthModal'));
 check('旧弹窗文案「语枢AI 账号」已不在主包', !js.includes('语枢AI 账号'));
 check('Navbar 未登录按钮文案改为「立即登录」', navSrc.includes('立即登录') && !navSrc.includes('立即注册'));
 check('Navbar 不再用 setIsAuthOpen（改由 App 传 onAuthClick）', !navSrc.includes('setIsAuthOpen'));
 
-// ---------- 3. 登录页关键样式 ----------
-check('index.html 内置 .lg-scene 样式', shell.includes('.lg-scene{') && shell.includes('backdrop-filter'));
-check('卡片是宣纸色磨砂（奶油渐变 + blur）', /\.lg-card\{[^}]*linear-gradient\(168deg/.test(shell) && /\.lg-card\{[\s\S]*?backdrop-filter: blur\(22px\)/.test(shell));
-check('输入框是全圆角胶囊', /\.lg-field input\{[^}]*border-radius: 999px/.test(shell.replace(/\s+/g, ' ')) || /\.lg-field input\{[\s\S]*?border-radius: 999px/.test(shell));
-check('按钮是玉青横向渐变胶囊', shell.includes('linear-gradient(90deg, #047857 0%, #0b9c6e 52%, #10b981 100%)'));
-check('有印章「语」样式 .lg-seal', /\.lg-seal\{[\s\S]*?#047857/.test(shell));
-check('标题用华文中宋字体栈', shell.includes('"STZhongsong"') && shell.includes('"华文中宋"'));
-check('副标题用楷体字体栈', shell.includes('"STKaiti"') && shell.includes('"KaiTi"'));
-check('桌面卡片宽度按设计稿比例（33.9vw ≈ 694/2048）', shell.includes('--w: clamp(340px, min(33.9vw, 64vh), 660px)'));
-check('背景图绝对铺满（object-fit: cover）', /\.lg-bg\{[\s\S]*?object-fit: cover/.test(shell));
-check('有移动端媒体查询（≤900px 居中卡片）', shell.includes('@media (max-width: 900px)'));
-check('有 prefers-reduced-motion 降级', shell.includes('prefers-reduced-motion'));
+// ---------- 3. 登录页关键样式（2026-12-21 起抽到 /login/login.css，SPA 与落地页共用） ----------
+check('样式抽到共享文件 public/login/login.css，并随构建进入 dist', css.length > 15000 && distCss === css, `${css.length}B / dist ${distCss.length}B`);
+check('index.html 用 <link> 引 /login/login.css，不再内联登录样式', /<link rel="stylesheet" href="\/login\/login\.css"/.test(shell) && !shell.includes('.lg-scene{'));
+check('卡片是宣纸色磨砂（奶油渐变 + blur）', /\.lg-card\{[^}]*linear-gradient\(168deg/.test(css) && /\.lg-card\{[\s\S]*?backdrop-filter: blur\(22px\)/.test(css));
+check('输入框是全圆角胶囊', /\.lg-field input\{[^}]*border-radius: 999px/.test(css.replace(/\s+/g, ' ')) || /\.lg-field input\{[\s\S]*?border-radius: 999px/.test(css));
+check('按钮是玉青横向渐变胶囊', css.includes('linear-gradient(90deg, #047857 0%, #0b9c6e 52%, #10b981 100%)'));
+check('有印章「语」样式 .lg-seal', /\.lg-seal\{[\s\S]*?#047857/.test(css));
+check('标题用华文中宋字体栈', css.includes('"STZhongsong"') && css.includes('"华文中宋"'));
+check('副标题用楷体字体栈', css.includes('"STKaiti"') && css.includes('"KaiTi"'));
+check('桌面卡片宽度按设计稿比例（33.9vw ≈ 694/2048）', css.includes('--w: clamp(340px, min(33.9vw, 64vh), 660px)'));
+check('背景图绝对铺满（object-fit: cover）', /\.lg-bg\{[\s\S]*?object-fit: cover/.test(css));
+check('有移动端媒体查询（≤900px 居中卡片）', css.includes('@media (max-width: 900px)'));
+check('有 prefers-reduced-motion 降级', css.includes('prefers-reduced-motion'));
 
 // ---------- 4. 表单文案与校验 ----------
 check('主包含「欢迎登录」「欢迎注册」', js.includes('欢迎登录') && js.includes('欢迎注册'));
@@ -80,22 +85,43 @@ check('next 参数挡住开放重定向', loginSrc.includes("startsWith('//')") 
 check('登录页不渲染站点导航/页脚', !/Navbar|Footer/.test(loginSrc));
 check('登录页 meta 里有合规入口', loginSrc.includes('/privacy') && loginSrc.includes('/terms') && loginSrc.includes('data-native'));
 
-// ---------- 4b. 动画（2026-12-21 加） ----------
-check('有氛围动画层 .lg-fx（柔光/薄雾/涟漪/光斑/光尘/花瓣）', shell.includes('.lg-fx{') && ['lg-aura','lg-mist','lg-ripple','lg-orb','lg-mote','lg-petal'].every((c) => shell.includes('.' + c + '{') || shell.includes('.' + c + ',') || shell.includes('.' + c + ' ')));
-for (const kf of ['lg-card-in', 'lg-seal-in', 'lg-rise', 'lg-rule-line', 'lg-rule-dot', 'lg-line-draw', 'lg-btn-sheen', 'lg-err-in', 'lg-kenburns', 'lg-breathe-a', 'lg-breathe-b', 'lg-drift', 'lg-mote-rise', 'lg-orb-rise', 'lg-ripple', 'lg-petal-fall']) {
-  check(`有关键帧 @keyframes ${kf}`, shell.includes(`@keyframes ${kf}`));
+// ---------- 4b. 动画（2026-12-21 加，同日加强） ----------
+check('有氛围动画层 .lg-fx（柔光/薄雾/涟漪/光斑/光尘/花瓣）', css.includes('.lg-fx{') && ['lg-aura','lg-mist','lg-ripple','lg-orb','lg-mote','lg-petal'].every((c) => css.includes('.' + c + '{') || css.includes('.' + c + ',') || css.includes('.' + c + ' ')));
+for (const kf of ['lg-card-in', 'lg-seal-in', 'lg-rise', 'lg-rule-line', 'lg-rule-dot', 'lg-line-draw', 'lg-btn-sheen', 'lg-err-in', 'lg-kenburns', 'lg-breathe-a', 'lg-breathe-b', 'lg-drift', 'lg-mote-rise', 'lg-orb-rise', 'lg-ripple', 'lg-petal-fall', 'lg-seal-glow', 'lg-glow-soft', 'lg-fade-in']) {
+  check(`有关键帧 @keyframes ${kf}`, css.includes(`@keyframes ${kf}`));
 }
-const rule = (sel) => { const i = shell.indexOf(sel + '{'); return i < 0 ? '' : shell.slice(i, shell.indexOf('}', i)); };
-check('卡片入场关键帧只动 opacity/transform', (() => { const i = shell.indexOf('@keyframes lg-card-in'); const kf = shell.slice(i, shell.indexOf('}', i)); return /lg-card-in/.test(rule('.lg-card')) && kf.includes('opacity') && kf.includes('transform') && !kf.includes('width') && !kf.includes('height'); })());
+const rule = (sel) => { const i = css.indexOf(sel + '{'); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)); };
+check('卡片入场关键帧只动 opacity/transform', (() => { const i = css.indexOf('@keyframes lg-card-in'); const kf = css.slice(i, css.indexOf('}', i)); return /lg-card-in/.test(rule('.lg-card')) && kf.includes('opacity') && kf.includes('transform') && !kf.includes('width') && !kf.includes('height'); })());
 check('内容基态可见（规则里没有 opacity: 0，动画关闭时不丢内容）', !rule('.lg-title').includes('opacity: 0') && !rule('.lg-swap .lg-title').includes('opacity: 0') && !rule('.lg-btn').includes('opacity: 0'));
 check('装饰层 aria-hidden（读屏不念）', /<div className="lg-fx" aria-hidden="true">/.test(loginSrc));
 check('登录/注册切换用 key={mode} 重放入场', /<div className="lg-swap" key=\{mode\}>/.test(loginSrc));
-check('光尘 12 / 光斑 4 / 花瓣 5', (loginSrc.match(/\{ x:/g) || []).length === 21, String((loginSrc.match(/\{ x:/g) || []).length));
-check('移动端关掉大图缓推与大面积柔光/薄雾/光斑/涟漪', shell.includes('.lg-bg{ object-position: 32% center; animation: none; }') && shell.includes('.lg-aura, .lg-mist, .lg-orb, .lg-ripple{ animation: none; }'));
-const rm = shell.slice(shell.indexOf('@media (prefers-reduced-motion: reduce)'), shell.indexOf('</style>'));
-check('减弱动态：隐藏装饰层 + 关闭全部动画/过渡', rm.includes('.lg-fx') && rm.includes('display: none') && rm.includes('animation: none !important') && rm.includes('transition: none !important'));
-check('减弱动态：背景不缩放、按钮扫光伪元素隐藏', rm.includes('.lg-scene .lg-btn::before') && rm.includes('.lg-scene .lg-btn::after'));
-check('打印样式不输出装饰层', shell.includes('@media print') && /@media print\{\s*\.lg-fx\{ display: none; \}/.test(shell));
+check('光尘 16 / 光斑 6 / 花瓣 8（本轮加密，肉眼可见）', (loginSrc.match(/\{ x:/g) || []).length === 30, String((loginSrc.match(/\{ x:/g) || []).length));
+check('指针视差：场景写 --mx/--my，氛围层按变量位移', css.includes('--mx: 0') && css.replace(/\s+/g, ' ').includes('translate3d(calc(var(--mx) * 18px), calc(var(--my) * 12px), 0)') && loginSrc.includes('--mx') && loginSrc.includes('--my'));
+check('卡片光标柔光 .lg-spot 跟随 --cx/--cy', css.includes('.lg-spot{') && css.replace(/\s+/g, ' ').includes('var(--cx, 50%) var(--cy, 0%)') && loginSrc.includes('--cx') && loginSrc.includes('lg-spot'));
+check('按钮入场扫光 + 每 4.6s 周期性扫光（不靠 hover 也能看到）', /\.lg-scene \.lg-btn::after\{[\s\S]*?lg-btn-sheen[\s\S]*?4\.6s infinite/.test(css));
+check('移动端只关大图缓推与薄雾/副柔光，保留柔光呼吸/光尘/花瓣/光斑', css.includes('.lg-bg{ object-position: 32% center; animation: none; }') && css.includes('.lg-mist, .lg-aura-b{ display: none; }') && !/\.lg-aura, \.lg-mist, \.lg-orb, \.lg-ripple\{ animation: none; \}/.test(css));
+const rmStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
+const rmBlock = css.slice(rmStart);
+check('减弱动态：用 :not([data-motion="full"]) 作用域，允许用户强制开启完整动效', rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-bg{ animation: none; }') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-motion-hint{ display: block; }'));
+check('减弱动态：不再整层删掉装饰，而是只留柔光呼吸 + 淡入（柔和版）', rmBlock.includes('animation: lg-glow-soft 7s ease-in-out infinite') && rmBlock.includes('animation: lg-fade-in .5s ease both') && rmBlock.includes('animation: lg-fade-in .5s ease .15s both, lg-seal-glow 5s ease-in-out 1.2s infinite'));
+check('减弱动态：位移类装饰（薄雾/光尘/光斑/花瓣/涟漪/光标光斑/按钮扫光）隐藏', rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-mist,') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-btn::after{ display: none; }') && rmBlock.includes('.lg-fx{ transform: none; transition: none; }'));
+check('登录页有「仍要观看完整动效」按钮（减弱动态时出现，记 localStorage）', loginSrc.includes('lg-motion-hint') && loginSrc.includes('lg-motion-btn') && loginSrc.includes("localStorage.getItem('lg-motion')") && loginSrc.includes("localStorage.setItem('lg-motion', 'full')") && loginSrc.includes('data-motion'));
+check('落地页已登录态复用同一张卡片（.lg-welcome，隐藏表单）', css.includes('.lg-card.is-in .lg-welcome{') && css.includes('.lg-card.is-in .lg-form,') && landing.includes('id="lg-welcome"') && landing.includes("classList.add('is-in')"));check('打印样式不输出装饰层', css.includes('@media print') && /@media print\{\s*\.lg-fx\{ display: none; \}/.test(css));
+
+// ---------- 4c. 落地页首屏整体搬到登录场景（2026-12-21） ----------
+check('落地页引入 /login/login.css 共用样式', landing.includes('<link rel="stylesheet" href="/login/login.css" />') && distLanding.includes('/login/login.css'));
+check('落地页首屏是登录场景（section.lg-scene#login），原 Hero 已移除', landing.includes('<section class="lg-scene" id="login" aria-labelledby="login-title">') && !landing.includes('class="hero-copy"') && !landing.includes('class="hero-grid"'));
+check('落地页保留后续内容：能力/流程/资源/页脚', ['id="abilities"', 'id="how"', 'id="resources"', 'class="footer"'].every((s) => landing.includes(s)));
+check('落地页动效层 35 个元件（16 光尘 + 6 光斑 + 8 花瓣 + 2 涟漪 + 2 柔光 + 1 薄雾）', (() => { const i = landing.indexOf('<div class="lg-fx"'); const fx = landing.slice(i, landing.indexOf('<div class="lg-card"', i)); return (fx.match(/<span class="lg-(mote|orb|petal|ripple|aura|mist)/g) || []).length === 35 && fx.includes('aria-hidden="true"'); })());
+check('落地页首屏高度扣掉实测导航高度（--nav-h，默认 80px）', landing.includes('calc(100svh - var(--nav-h, 80px))') && landing.includes("setProperty('--nav-h'") && landing.includes('syncNavH'));
+check('落地页底部有「向下了解」引导条，可跳到 #abilities', landing.includes('class="lg-cue" href="#abilities"') && landing.includes('@keyframes lg-cue-bob') && landing.includes('class="lg-legal"'));
+check('落地页登录脚本调真实接口：/api/auth/login|register|me', landing.includes("'/api/auth/login'") && landing.includes("'/api/auth/register'") && landing.includes("'/api/auth/me'"));
+check('落地页登录校验与 React 版一致（10 位密码/邮箱正则/错误映射）', landing.includes('password.length < 10') && landing.includes('EMAIL_RE') && landing.includes('INVALID_CREDENTIALS') && landing.includes('邮箱或密码错误'));
+check('落地页切换登录/注册会重放动画并同步 ?tab=', landing.includes('lg-noanim') && landing.includes('history.replaceState') && landing.includes("u.searchParams.set('tab', 'register')"));
+check('落地页已登录时显示欢迎态（.is-in + 进入工作台）', landing.includes('id="lg-welcome"') && landing.includes("classList.add('is-in')"));
+check('落地页减弱动态：提示条与按钮齐全，点按钮可强制开启完整动效', landing.includes('id="lg-motion-hint"') && landing.includes('id="lg-motion-btn"') && landing.includes("setAttribute('data-motion', 'full')") && landing.includes("setItem('lg-motion', 'full')"));
+check('落地页原打字机脚本已清理（不再引用已删除的 term-body）', !landing.includes("getElementById('term-body')") && !landing.includes('function renderAll'));
+check('落地页自身的减弱动态规则不抢登录场景', landing.includes('*:not(.lg-scene, .lg-scene *), *:not(.lg-scene, .lg-scene *)::before, *:not(.lg-scene, .lg-scene *)::after'));
 
 // ---------- 5. 背景图 ----------
 const bg = 'dist/login/jinan-bg.jpg';
