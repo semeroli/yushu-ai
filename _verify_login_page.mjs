@@ -99,7 +99,13 @@ check('光尘 16 / 光斑 6 / 花瓣 8（本轮加密，肉眼可见）', (login
 check('指针视差：场景写 --mx/--my，氛围层按变量位移', css.includes('--mx: 0') && css.replace(/\s+/g, ' ').includes('translate3d(calc(var(--mx) * 18px), calc(var(--my) * 12px), 0)') && loginSrc.includes('--mx') && loginSrc.includes('--my'));
 check('卡片光标柔光 .lg-spot 跟随 --cx/--cy', css.includes('.lg-spot{') && css.replace(/\s+/g, ' ').includes('var(--cx, 50%) var(--cy, 0%)') && loginSrc.includes('--cx') && loginSrc.includes('lg-spot'));
 check('按钮入场扫光 + 每 4.6s 周期性扫光（不靠 hover 也能看到）', /\.lg-scene \.lg-btn::after\{[\s\S]*?lg-btn-sheen[\s\S]*?4\.6s infinite/.test(css));
-check('移动端只关大图缓推与薄雾/副柔光，保留柔光呼吸/光尘/花瓣/光斑', css.includes('.lg-bg{ object-position: 32% center; animation: none; }') && css.includes('.lg-mist, .lg-aura-b{ display: none; }') && !/\.lg-aura, \.lg-mist, \.lg-orb, \.lg-ripple\{ animation: none; \}/.test(css));
+check('移动端基础规则只关大图缓推与薄雾/副柔光，保留柔光呼吸/光尘/花瓣/光斑', css.includes('.lg-bg{ object-position: 32% center; animation: none; }') && css.includes('.lg-mist, .lg-aura-b{ display: none; }') && !/\.lg-aura, \.lg-mist, \.lg-orb, \.lg-ripple\{ animation: none; \}/.test(css));
+check('竖屏手机/平板：景观带 --art-h 露在顶部、卡片整体下移（不再盖住动效画面）', css.includes('@media (max-width: 900px) and (orientation: portrait)') && css.includes('--art-h: clamp(190px, 74vw, 520px)') && css.includes('padding: calc(var(--art-h) - 6px) 16px 48px') && css.includes('flex-direction: column'));
+check('竖屏景观带：背景裁在景观带内并底部渐隐（取左中景观 26% 50%，保留缓推）', /\.lg-bg\{[\s\S]*?height: var\(--art-h\);[\s\S]*?object-position: 26% 50%;[\s\S]*?animation: lg-kenburns 30s/.test(css) && css.includes('mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgba(0,0,0,0) 100%)'));
+check('竖屏动效层收进景观带（35 个元件落在画面上，不再被卡片挡住）', /\.lg-fx\{[\s\S]*?inset: 0 0 auto 0;[\s\S]*?height: var\(--art-h\);/.test(css) && css.includes('left: calc(var(--x) * 1.75)') && css.includes('left: calc(var(--x) * 1.9)'));
+check('竖屏花瓣用景观带高度做飘落路径（@keyframes lg-petal-fall-sm）', css.includes('@keyframes lg-petal-fall-sm') && /\.lg-petal\{[\s\S]*?animation-name: lg-petal-fall-sm;/.test(css) && css.includes('calc(var(--art-h, 240px) * 1.02)'));
+check('矮屏手机（≤700 高）收一点景观带，主按钮留在首屏', css.includes('@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px)') && css.includes('--art-h: clamp(150px, 52vw, 230px)'));
+check('横屏手机：景观在左、卡片在右（--w 收窄到不溢出）', css.includes('--w: min(280px, 40vw)') && css.includes('justify-content: flex-end;'));
 const rmStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
 const rmBlock = css.slice(rmStart);
 check('减弱动态：用 :not([data-motion="full"]) 作用域，允许用户强制开启完整动效', rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-bg{ animation: none; }') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-motion-hint{ display: block; }'));
