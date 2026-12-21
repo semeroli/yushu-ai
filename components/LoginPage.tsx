@@ -18,6 +18,43 @@ type Mode = 'login' | 'register';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * 背景氛围元件（纯装饰，不影响布局与可读性）：
+ *   · 光尘：从湖面/玉盘向上浮起的暖金光点，集中在左半幅，不压到右侧卡片上
+ *   · 花瓣：几片荷花花瓣自左上缓缓飘落（呼应底图里的荷花）
+ * 坐标用百分比随视口自适应，视觉上始终落在左侧景观区。
+ */
+const MOTES = [
+  { x: '6%', y: '72%', s: 7, dur: '12s', d: '-2s', rise: '86px', dx: '12px' },
+  { x: '12%', y: '58%', s: 5, dur: '9.5s', d: '-6s', rise: '64px', dx: '-8px' },
+  { x: '18%', y: '80%', s: 8.5, dur: '14s', d: '-9s', rise: '96px', dx: '16px' },
+  { x: '24%', y: '64%', s: 5, dur: '10.5s', d: '-1s', rise: '70px', dx: '-10px' },
+  { x: '30%', y: '78%', s: 6.5, dur: '13s', d: '-7s', rise: '84px', dx: '9px' },
+  { x: '36%', y: '60%', s: 4.5, dur: '9s', d: '-4s', rise: '58px', dx: '-6px' },
+  { x: '42%', y: '74%', s: 7, dur: '12.5s', d: '-11s', rise: '80px', dx: '11px' },
+  { x: '48%', y: '56%', s: 5, dur: '10s', d: '-3s', rise: '66px', dx: '-9px' },
+  { x: '9%', y: '44%', s: 4.5, dur: '11.5s', d: '-8s', rise: '52px', dx: '7px' },
+  { x: '22%', y: '48%', s: 5.5, dur: '13.5s', d: '-5s', rise: '60px', dx: '-12px' },
+  { x: '33%', y: '40%', s: 4.5, dur: '12s', d: '-10s', rise: '50px', dx: '8px' },
+  { x: '45%', y: '34%', s: 4, dur: '14s', d: '-12s', rise: '44px', dx: '-7px' },
+];
+
+/** 大颗柔光斑：比光尘慢一倍，像水汽里的散景光点 */
+const ORBS = [
+  { x: '14%', y: '76%', s: 18, dur: '19s', d: '-5s', rise: '120px', dx: '18px' },
+  { x: '28%', y: '68%', s: 22, dur: '23s', d: '-13s', rise: '150px', dx: '-14px' },
+  { x: '8%', y: '54%', s: 15, dur: '17s', d: '-9s', rise: '100px', dx: '12px' },
+  { x: '40%', y: '62%', s: 20, dur: '21s', d: '-2s', rise: '130px', dx: '-16px' },
+];
+
+const PETALS = [
+  { x: '5%', s: 19, dur: '23s', d: '-6s', px: '64px', pr: '320deg' },
+  { x: '17%', s: 14, dur: '29s', d: '-17s', px: '-38px', pr: '-260deg' },
+  { x: '29%', s: 21, dur: '26s', d: '-11s', px: '48px', pr: '280deg' },
+  { x: '41%', s: 12, dur: '33s', d: '-22s', px: '-30px', pr: '-320deg' },
+  { x: '11%', s: 16, dur: '28s', d: '-24s', px: '-46px', pr: '240deg' },
+];
+
 function param(name: string): string {
   try {
     return new URLSearchParams(window.location.search).get(name) || '';
@@ -117,80 +154,113 @@ export const LoginPage: React.FC = () => {
         decoding="async"
       />
 
-      <main className="lg-card">
+      {/* 动画层：柔光 / 薄雾 / 光尘 / 花瓣（纯装饰，aria-hidden；prefers-reduced-motion 下整层隐藏） */}
+      <div className="lg-fx" aria-hidden="true">
+        <span className="lg-aura lg-aura-a" />
+        <span className="lg-aura lg-aura-b" />
+        <span className="lg-mist" />
+        <span className="lg-ripple" />
+        <span className="lg-ripple lg-ripple-b" />
+        {ORBS.map((o, i) => (
+          <span
+            key={`orb-${i}`}
+            className="lg-orb"
+            style={{ '--x': o.x, '--y': o.y, '--s': o.s, '--dur': o.dur, '--d': o.d, '--rise': o.rise, '--dx': o.dx } as React.CSSProperties}
+          />
+        ))}
+        {MOTES.map((m, i) => (
+          <span
+            key={`mote-${i}`}
+            className="lg-mote"
+            style={{ '--x': m.x, '--y': m.y, '--s': m.s, '--dur': m.dur, '--d': m.d, '--rise': m.rise, '--dx': m.dx } as React.CSSProperties}
+          />
+        ))}
+        {PETALS.map((p, i) => (
+          <span
+            key={`petal-${i}`}
+            className="lg-petal"
+            style={{ '--x': p.x, '--s': p.s, '--dur': p.dur, '--d': p.d, '--px': p.px, '--pr': p.pr } as React.CSSProperties}
+          />
+        ))}
+      </div>
+
+      <main className="lg-card" data-mode={mode}>
         <div className="lg-seal" aria-hidden="true">语</div>
-        <h1 className="lg-title">{mode === 'login' ? '欢迎登录' : '欢迎注册'}</h1>
-        <p className="lg-sub">语枢 AI · 让每一堂语文课充满智慧</p>
+        {/* key={mode}：切换登录/注册时重放一遍入场编排（输入值在 state 里，不会丢） */}
+        <div className="lg-swap" key={mode}>
+          <h1 className="lg-title">{mode === 'login' ? '欢迎登录' : '欢迎注册'}</h1>
+          <p className="lg-sub">语枢 AI · 让每一堂语文课充满智慧</p>
 
-        <div className="lg-rule" aria-hidden="true">
-          <i />
-          <b />
-          <i />
-        </div>
+          <div className="lg-rule" aria-hidden="true">
+            <i />
+            <b />
+            <i />
+          </div>
 
-        <form className="lg-form" onSubmit={submit} noValidate>
-          <label className="lg-field">
-            <Mail className="lg-ico" strokeWidth={1.6} aria-hidden="true" />
-            <input
-              type="email"
-              name="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="请输入邮箱"
-              aria-label="邮箱"
-              autoComplete="email"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-          </label>
+          <form className="lg-form" onSubmit={submit} noValidate>
+            <label className="lg-field">
+              <Mail className="lg-ico" strokeWidth={1.6} aria-hidden="true" />
+              <input
+                type="email"
+                name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="请输入邮箱"
+                aria-label="邮箱"
+                autoComplete="email"
+                autoCapitalize="off"
+                spellCheck={false}
+              />
+            </label>
 
-          <label className="lg-field">
-            <Lock className="lg-ico" strokeWidth={1.6} aria-hidden="true" />
-            <input
-              type="password"
-              name="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === 'login' ? '请输入密码' : '密码（至少 10 位）'}
-              aria-label="密码"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            />
-          </label>
+            <label className="lg-field">
+              <Lock className="lg-ico" strokeWidth={1.6} aria-hidden="true" />
+              <input
+                type="password"
+                name="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'login' ? '请输入密码' : '密码（至少 10 位）'}
+                aria-label="密码"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              />
+            </label>
 
-          {error && (
-            <p className="lg-err" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button type="submit" className="lg-btn" disabled={busy}>
-            {busy ? (
-              <Loader2 className="lg-spin" aria-hidden="true" />
-            ) : mode === 'login' ? (
-              '登 录'
-            ) : (
-              '注册并登录'
+            {error && (
+              <p className="lg-err" role="alert" key={error}>
+                {error}
+              </p>
             )}
-          </button>
-        </form>
 
-        <p className="lg-foot">
-          {mode === 'login' ? (
-            <>
-              还没有账号？
-              <button type="button" className="lg-link" onClick={() => switchMode('register')}>
-                立即注册
-              </button>
-            </>
-          ) : (
-            <>
-              已有账号？
-              <button type="button" className="lg-link" onClick={() => switchMode('login')}>
-                返回登录
-              </button>
-            </>
-          )}
-        </p>
+            <button type="submit" className="lg-btn" disabled={busy}>
+              {busy ? (
+                <Loader2 className="lg-spin" aria-hidden="true" />
+              ) : mode === 'login' ? (
+                '登 录'
+              ) : (
+                '注册并登录'
+              )}
+            </button>
+          </form>
+
+          <p className="lg-foot">
+            {mode === 'login' ? (
+              <>
+                还没有账号？
+                <button type="button" className="lg-link" onClick={() => switchMode('register')}>
+                  立即注册
+                </button>
+              </>
+            ) : (
+              <>
+                已有账号？
+                <button type="button" className="lg-link" onClick={() => switchMode('login')}>
+                  返回登录
+                </button>
+              </>
+            )}
+          </p>
+        </div>
       </main>
 
       <footer className="lg-legal">

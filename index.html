@@ -258,6 +258,9 @@
       object-fit: cover; object-position: center;
       z-index: -2;
       user-select: none; pointer-events: none;
+      transform-origin: 42% 60%;
+      will-change: transform;
+      animation: lg-kenburns 52s ease-in-out infinite alternate;
     }
     .lg-scene::before{ /* 右侧淡淡暖光：保证卡片在浅色天空上仍然立得住 */
       content: "";
@@ -281,6 +284,8 @@
         0 36px 70px -28px rgba(15,74,54,.42),
         0 10px 24px -12px rgba(15,74,54,.18);
       font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      overflow: hidden;
+      animation: lg-card-in .82s cubic-bezier(.22,.8,.2,1) both;
     }
     .lg-card::before{ /* 顶部一抹玉青渐变高光 */
       content: "";
@@ -290,6 +295,8 @@
       height: 2px; border-radius: 2px;
       background: linear-gradient(90deg, rgba(16,185,129,.72), rgba(255,255,255,0) 88%);
       opacity: .9;
+      transform-origin: 0 50%;
+      animation: lg-line-draw .95s cubic-bezier(.22,.8,.2,1) .22s both;
     }
 
     .lg-seal{
@@ -305,6 +312,8 @@
       font-weight: 700;
       line-height: 1;
       box-shadow: inset 0 0 0 1.5px rgba(255,253,246,.55), 0 6px 14px -6px rgba(4,120,87,.55);
+      transform-origin: 50% 55%;
+      animation: lg-seal-in .66s cubic-bezier(.2,1.35,.36,1) .18s both;
     }
     .lg-title{
       margin: calc(var(--w) * .019) 0 0;
@@ -329,8 +338,17 @@
       display: flex; align-items: center; justify-content: center;
       gap: calc(var(--w) * .017);
     }
-    .lg-rule i{ display: block; width: calc(var(--w) * .19); height: 1px; background: rgba(16,185,129,.45); }
-    .lg-rule b{ display: block; width: calc(var(--w) * .019); height: calc(var(--w) * .019); background: #059669; transform: rotate(45deg); border-radius: 1px; }
+    .lg-rule i{
+      display: block; width: calc(var(--w) * .19); height: 1px;
+      background: rgba(16,185,129,.45);
+      transform-origin: 50% 50%;
+      animation: lg-rule-line .55s cubic-bezier(.22,.8,.2,1) .52s both;
+    }
+    .lg-rule b{
+      display: block; width: calc(var(--w) * .019); height: calc(var(--w) * .019);
+      background: #059669; transform: rotate(45deg); border-radius: 1px;
+      animation: lg-rule-dot .5s cubic-bezier(.2,1.4,.4,1) .62s both;
+    }
 
     .lg-form{
       margin-top: calc(var(--w) * .064);
@@ -346,6 +364,11 @@
       height: calc(var(--w) * .044);
       color: #8fa89e;
       pointer-events: none;
+      transition: color .2s ease, transform .25s cubic-bezier(.22,.8,.2,1);
+    }
+    .lg-field:focus-within .lg-ico{
+      color: #0b9c6e;
+      transform: translateY(-50%) scale(1.08);
     }
     .lg-scene .lg-field input{
       display: block;
@@ -383,8 +406,11 @@
       font-size: calc(var(--w) * .0355);
       line-height: 1.45;
       color: #b42318;
+      animation: lg-err-in .3s cubic-bezier(.22,.8,.2,1) both;
     }
     .lg-scene .lg-btn{
+      position: relative;
+      overflow: hidden;
       margin-top: calc(var(--w) * .036);
       width: 100%;
       height: calc(var(--w) * .1239);
@@ -404,6 +430,18 @@
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.34), 0 14px 26px -12px rgba(4,120,87,.62);
       transition: transform .15s ease, box-shadow .2s ease, filter .2s ease, opacity .2s ease;
     }
+    .lg-scene .lg-btn::before,
+    .lg-scene .lg-btn::after{
+      content: "";
+      position: absolute;
+      top: -20%; left: 0;
+      width: 34%; height: 140%;
+      background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.30) 50%, rgba(255,255,255,0));
+      transform: translateX(-180%) skewX(-18deg);
+      pointer-events: none;
+    }
+    .lg-scene .lg-btn::after{ animation: lg-btn-sheen 1.15s cubic-bezier(.3,.1,.25,1) 1.02s both; }
+    .lg-scene .lg-btn:hover:not(:disabled)::before{ animation: lg-btn-sheen .95s cubic-bezier(.3,.1,.25,1); }
     .lg-scene .lg-btn:hover{ filter: brightness(1.045); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 16px 30px -12px rgba(4,120,87,.68); }
     .lg-scene .lg-btn:active{ transform: translateY(1px) scale(.995); }
     .lg-scene .lg-btn:disabled{ opacity: .72; cursor: progress; }
@@ -443,9 +481,178 @@
       background: rgba(252,249,240,.52);
       -webkit-backdrop-filter: blur(8px) saturate(110%);
       backdrop-filter: blur(8px) saturate(110%);
+      animation: lg-rise .7s cubic-bezier(.22,.8,.2,1) .92s both;
     }
     .lg-legal a{ color: inherit; text-decoration: none; }
     .lg-legal a:hover{ color: #047857; }
+
+    /* ---------- 动画层：让静态插画「活」起来（2026-12-21） ----------
+       全部只动 transform / opacity（合成层属性），不改布局、不引发重排；
+       prefers-reduced-motion: reduce 时整层移除、所有动画与过渡关闭。 */
+    .lg-fx{
+      position: absolute; inset: 0;
+      z-index: -1; overflow: hidden;
+      pointer-events: none;
+    }
+    .lg-aura{
+      position: absolute; border-radius: 50%;
+      will-change: transform, opacity;
+    }
+    .lg-aura-a{ /* 玉盘/水面的暖金柔光 */
+      left: -10%; top: 46%; width: 62vw; height: 56vh;
+      background: radial-gradient(closest-side, rgba(255,222,150,.46) 0%, rgba(255,222,150,.17) 45%, rgba(255,222,150,0) 72%);
+      animation: lg-breathe-a 15s ease-in-out infinite;
+    }
+    .lg-aura-b{ /* 山城上方的玉青柔光 */
+      left: 2%; top: 14%; width: 52vw; height: 48vh;
+      background: radial-gradient(closest-side, rgba(160,238,212,.42) 0%, rgba(160,238,212,.14) 48%, rgba(160,238,212,0) 72%);
+      animation: lg-breathe-b 19s ease-in-out infinite;
+    }
+    .lg-mist{ /* 薄雾横移 */
+      position: absolute; left: -18%; top: 20%; width: 132%; height: 62%;
+      background:
+        radial-gradient(58% 58% at 28% 52%, rgba(255,253,246,.20), rgba(255,253,246,0) 70%),
+        radial-gradient(44% 48% at 66% 40%, rgba(255,253,246,.14), rgba(255,253,246,0) 72%);
+      will-change: transform;
+      animation: lg-drift 34s ease-in-out infinite alternate;
+    }
+    .lg-mote{
+      position: absolute; left: var(--x); top: var(--y);
+      width: calc(var(--s) * 1px); height: calc(var(--s) * 1px);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffdf0 0%, rgba(255,236,178,.95) 34%, rgba(255,214,130,0) 72%);
+      box-shadow: 0 0 14px 3px rgba(255,232,170,.55), 0 0 4px 1px rgba(255,246,214,.9);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: lg-mote-rise var(--dur, 11s) linear var(--d, 0s) infinite;
+    }
+    .lg-orb{ /* 慢速上浮的大颗柔光斑（散景），给画面一层「呼吸」的空气感 */
+      position: absolute; left: var(--x); top: var(--y);
+      width: calc(var(--s) * 1px); height: calc(var(--s) * 1px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(255,240,196,.58) 0%, rgba(255,226,160,.24) 44%, rgba(255,220,150,0) 72%);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: lg-orb-rise var(--dur) ease-in-out var(--d) infinite;
+    }
+    .lg-ripple{ /* 玉盘灯环处的两圈扩散微光 */
+      position: absolute; left: 4%; top: 70%;
+      width: 46vw; height: 26vh;
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255,242,208,.42), 0 0 28px 4px rgba(255,228,160,.22);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: lg-ripple 7.5s cubic-bezier(.2,.6,.3,1) infinite;
+    }
+    .lg-ripple-b{ animation-delay: -3.75s; }
+    .lg-petal{
+      position: absolute; left: var(--x); top: 0;
+      width: calc(var(--s) * 1px); height: calc(var(--s) * .72px);
+      border-radius: 76% 0 76% 0;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffd3e0 45%, #f3a9c2 100%);
+      box-shadow: 0 0 8px rgba(255,196,216,.5);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: lg-petal-fall var(--dur, 24s) linear var(--d, 0s) infinite;
+    }
+
+    /* 卡片内文字块：切换登录/注册时重放（.lg-swap 由 React key 重建） */
+    .lg-swap .lg-title,
+    .lg-swap .lg-sub,
+    .lg-swap .lg-rule,
+    .lg-swap .lg-field,
+    .lg-swap .lg-btn,
+    .lg-swap .lg-foot{
+      animation: lg-rise .6s cubic-bezier(.22,.8,.2,1) both;
+    }
+    .lg-swap .lg-title{ animation-delay: .30s; }
+    .lg-swap .lg-sub{ animation-delay: .36s; }
+    .lg-swap .lg-rule{ animation-delay: .42s; }
+    .lg-swap .lg-field:nth-of-type(1){ animation-delay: .48s; }
+    .lg-swap .lg-field:nth-of-type(2){ animation-delay: .54s; }
+    .lg-swap .lg-btn{ animation-delay: .60s; }
+    .lg-swap .lg-foot{ animation-delay: .66s; }
+
+    @keyframes lg-card-in{
+      from{ opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+      to{ opacity: 1; transform: none; }
+    }
+    @keyframes lg-seal-in{
+      0%{ opacity: 0; transform: scale(1.55) rotate(-10deg); }
+      62%{ opacity: 1; transform: scale(.955) rotate(1.5deg); }
+      100%{ opacity: 1; transform: none; }
+    }
+    @keyframes lg-rise{
+      from{ opacity: 0; transform: translate3d(0, 12px, 0); }
+      to{ opacity: 1; transform: none; }
+    }
+    @keyframes lg-rule-line{
+      from{ opacity: 0; transform: scaleX(0); }
+      to{ opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes lg-rule-dot{
+      from{ opacity: 0; transform: rotate(45deg) scale(0); }
+      to{ opacity: 1; transform: rotate(45deg) scale(1); }
+    }
+    @keyframes lg-line-draw{
+      from{ opacity: 0; transform: scaleX(.08); }
+      to{ opacity: .9; transform: scaleX(1); }
+    }
+    @keyframes lg-btn-sheen{
+      from{ transform: translateX(-180%) skewX(-18deg); }
+      to{ transform: translateX(330%) skewX(-18deg); }
+    }
+    @keyframes lg-err-in{
+      from{ opacity: 0; transform: translate3d(0, -5px, 0); }
+      to{ opacity: 1; transform: none; }
+    }
+    @keyframes lg-kenburns{
+      from{ transform: scale(1.018) translate3d(0, 0, 0); }
+      to{ transform: scale(1.062) translate3d(-.5%, -.35%, 0); }
+    }
+    @keyframes lg-breathe-a{
+      0%, 100%{ opacity: .5; transform: translate3d(0, 0, 0) scale(.95); }
+      50%{ opacity: 1; transform: translate3d(1.5%, -1%, 0) scale(1.06); }
+    }
+    @keyframes lg-breathe-b{
+      0%, 100%{ opacity: .4; transform: translate3d(0, 0, 0) scale(1.04); }
+      50%{ opacity: .85; transform: translate3d(-1.2%, 1.2%, 0) scale(.95); }
+    }
+    @keyframes lg-drift{
+      from{ transform: translate3d(-2.4%, 0, 0); }
+      to{ transform: translate3d(2.4%, 0, 0); }
+    }
+    @keyframes lg-mote-rise{
+      0%{ opacity: 0; transform: translate3d(0, 0, 0) scale(.55); }
+      16%{ opacity: 1; }
+      56%{ opacity: .72; }
+      100%{ opacity: 0; transform: translate3d(var(--dx, 8px), calc(var(--rise, 70px) * -1), 0) scale(1.15); }
+    }
+    @keyframes lg-orb-rise{
+      0%{ opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+      22%{ opacity: .85; }
+      62%{ opacity: .5; }
+      100%{ opacity: 0; transform: translate3d(var(--dx, 14px), calc(var(--rise, 120px) * -1), 0) scale(1.25); }
+    }
+    @keyframes lg-ripple{
+      0%{ opacity: 0; transform: scale(.88); }
+      18%{ opacity: .65; }
+      100%{ opacity: 0; transform: scale(1.14); }
+    }
+    @keyframes lg-petal-fall{
+      0%{ opacity: 0; transform: translate3d(0, -12vh, 0) rotate(0deg); }
+      9%{ opacity: .8; }
+      25%{ transform: translate3d(calc(var(--px, 56px) * .9), 22vh, 0) rotate(calc(var(--pr, 300deg) * .24)); }
+      50%{ transform: translate3d(calc(var(--px, 56px) * -.55), 50vh, 0) rotate(calc(var(--pr, 300deg) * .5)); }
+      75%{ transform: translate3d(calc(var(--px, 56px) * 1.1), 79vh, 0) rotate(calc(var(--pr, 300deg) * .76)); }
+      86%{ opacity: .62; }
+      100%{ opacity: 0; transform: translate3d(calc(var(--px, 56px) * -.2), 108vh, 0) rotate(var(--pr, 300deg)); }
+    }
+    /* 无 JS/打印：不依赖动画也能看到完整内容（动画都用 fill-mode: both 的 from 状态做起点，基态即终态） */
+    @media print{
+      .lg-fx{ display: none; }
+    }
 
     @media (max-width: 900px){
       .lg-scene{
@@ -453,7 +660,10 @@
         justify-content: center;
         padding: 36px 18px 64px;
       }
-      .lg-bg{ object-position: 32% center; }
+      .lg-bg{ object-position: 32% center; animation: none; }
+      .lg-aura, .lg-mist, .lg-orb, .lg-ripple{ animation: none; }
+      .lg-aura-b, .lg-mist, .lg-orb, .lg-ripple{ display: none; }
+      .lg-aura-a{ opacity: .55; }
       .lg-scene::before{
         background: linear-gradient(180deg, rgba(246,242,230,.26) 0%, rgba(249,245,235,.58) 100%);
       }
@@ -472,8 +682,11 @@
       .lg-scene{ align-items: flex-start; padding-top: 20px; padding-bottom: 56px; }
     }
     @media (prefers-reduced-motion: reduce){
-      .lg-spin{ animation: none; }
-      .lg-scene .lg-btn, .lg-scene .lg-field input, .lg-link{ transition: none; }
+      .lg-fx, .lg-scene .lg-btn::before, .lg-scene .lg-btn::after{ display: none; }
+      .lg-scene, .lg-scene *, .lg-scene *::before, .lg-scene *::after{
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>

@@ -80,6 +80,23 @@ check('next 参数挡住开放重定向', loginSrc.includes("startsWith('//')") 
 check('登录页不渲染站点导航/页脚', !/Navbar|Footer/.test(loginSrc));
 check('登录页 meta 里有合规入口', loginSrc.includes('/privacy') && loginSrc.includes('/terms') && loginSrc.includes('data-native'));
 
+// ---------- 4b. 动画（2026-12-21 加） ----------
+check('有氛围动画层 .lg-fx（柔光/薄雾/涟漪/光斑/光尘/花瓣）', shell.includes('.lg-fx{') && ['lg-aura','lg-mist','lg-ripple','lg-orb','lg-mote','lg-petal'].every((c) => shell.includes('.' + c + '{') || shell.includes('.' + c + ',') || shell.includes('.' + c + ' ')));
+for (const kf of ['lg-card-in', 'lg-seal-in', 'lg-rise', 'lg-rule-line', 'lg-rule-dot', 'lg-line-draw', 'lg-btn-sheen', 'lg-err-in', 'lg-kenburns', 'lg-breathe-a', 'lg-breathe-b', 'lg-drift', 'lg-mote-rise', 'lg-orb-rise', 'lg-ripple', 'lg-petal-fall']) {
+  check(`有关键帧 @keyframes ${kf}`, shell.includes(`@keyframes ${kf}`));
+}
+const rule = (sel) => { const i = shell.indexOf(sel + '{'); return i < 0 ? '' : shell.slice(i, shell.indexOf('}', i)); };
+check('卡片入场关键帧只动 opacity/transform', (() => { const i = shell.indexOf('@keyframes lg-card-in'); const kf = shell.slice(i, shell.indexOf('}', i)); return /lg-card-in/.test(rule('.lg-card')) && kf.includes('opacity') && kf.includes('transform') && !kf.includes('width') && !kf.includes('height'); })());
+check('内容基态可见（规则里没有 opacity: 0，动画关闭时不丢内容）', !rule('.lg-title').includes('opacity: 0') && !rule('.lg-swap .lg-title').includes('opacity: 0') && !rule('.lg-btn').includes('opacity: 0'));
+check('装饰层 aria-hidden（读屏不念）', /<div className="lg-fx" aria-hidden="true">/.test(loginSrc));
+check('登录/注册切换用 key={mode} 重放入场', /<div className="lg-swap" key=\{mode\}>/.test(loginSrc));
+check('光尘 12 / 光斑 4 / 花瓣 5', (loginSrc.match(/\{ x:/g) || []).length === 21, String((loginSrc.match(/\{ x:/g) || []).length));
+check('移动端关掉大图缓推与大面积柔光/薄雾/光斑/涟漪', shell.includes('.lg-bg{ object-position: 32% center; animation: none; }') && shell.includes('.lg-aura, .lg-mist, .lg-orb, .lg-ripple{ animation: none; }'));
+const rm = shell.slice(shell.indexOf('@media (prefers-reduced-motion: reduce)'), shell.indexOf('</style>'));
+check('减弱动态：隐藏装饰层 + 关闭全部动画/过渡', rm.includes('.lg-fx') && rm.includes('display: none') && rm.includes('animation: none !important') && rm.includes('transition: none !important'));
+check('减弱动态：背景不缩放、按钮扫光伪元素隐藏', rm.includes('.lg-scene .lg-btn::before') && rm.includes('.lg-scene .lg-btn::after'));
+check('打印样式不输出装饰层', shell.includes('@media print') && /@media print\{\s*\.lg-fx\{ display: none; \}/.test(shell));
+
 // ---------- 5. 背景图 ----------
 const bg = 'dist/login/jinan-bg.jpg';
 check('背景图已随构建进入 dist', fs.existsSync(bg));
