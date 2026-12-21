@@ -365,11 +365,46 @@
   animation: lg-ripple 5.2s cubic-bezier(.2,.6,.3,1) infinite;
 }
 .lg-ripple-b{ animation-delay: -2.6s; }
+
+/* 彩光（2026-12-21 参考稿）：山后青色与粉紫两团天光交替呼吸，像极光一样给画面染一点颜色 */
+.lg-aurora{ position: absolute; border-radius: 50%; will-change: transform, opacity; }
+.lg-aurora-a{
+  left: 9%; top: 7%; width: 36vw; height: 42vh;
+  background: radial-gradient(closest-side, rgba(84,222,236,.48) 0%, rgba(96,200,240,.20) 44%, rgba(84,222,236,0) 74%);
+  animation: lg-aurora-a 11s ease-in-out infinite;
+}
+.lg-aurora-b{
+  left: 22%; top: 3%; width: 32vw; height: 40vh;
+  background: radial-gradient(closest-side, rgba(236,138,232,.42) 0%, rgba(176,144,255,.20) 46%, rgba(176,144,255,0) 74%);
+  animation: lg-aurora-b 13.5s ease-in-out infinite;
+}
+
+/* 飞鸟：几只小燕子从景观上方自左向右掠过（参考稿里的动态） */
+.lg-bird{
+  position: absolute; left: 0; top: var(--y, 12%);
+  width: calc(var(--s, 16) * 1px);
+  color: rgba(44,78,66,.62);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: lg-bird-fly var(--dur, 34s) linear var(--d, 0s) infinite;
+}
+.lg-bird svg{ display: block; width: 100%; height: auto; overflow: visible; }
+
+/* 水面流光：一道青白高光沿湖面缓缓掠过 */
+.lg-stream{
+  position: absolute; left: 7%; top: 62%; width: 47%; height: 17%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.40) 32%, rgba(196,246,255,.58) 50%, rgba(255,255,255,.40) 68%, rgba(255,255,255,0) 100%);
+  -webkit-mask-image: radial-gradient(62% 72% at 50% 50%, #000 18%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(62% 72% at 50% 50%, #000 18%, rgba(0,0,0,0) 100%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: lg-stream 9s ease-in-out infinite;
+}
 .lg-petal{
   position: absolute; left: var(--x); top: 0;
   width: calc(var(--s) * 1px); height: calc(var(--s) * .72px);
-  border-radius: 76% 0 76% 0;
-  background: linear-gradient(135deg, #fff0f5 0%, #ffd3e0 45%, #f3a9c2 100%);
+  border-radius: 88% 6% 88% 6% / 82% 10% 82% 10%;
+  background: linear-gradient(135deg, #fff4f8 0%, #ffd0e0 42%, #f29fbe 100%);
   box-shadow: 0 0 8px rgba(255,196,216,.5);
   opacity: 0;
   will-change: transform, opacity;
@@ -482,6 +517,29 @@
   86%{ opacity: .62; }
   100%{ opacity: 0; transform: translate3d(calc(var(--px, 56px) * -.2), 108vh, 0) rotate(var(--pr, 300deg)); }
 }
+@keyframes lg-aurora-a{
+  0%, 100%{ opacity: .22; transform: translate3d(0, 0, 0) scale(.9); }
+  45%{ opacity: .88; transform: translate3d(3%, -2%, 0) scale(1.12); }
+  70%{ opacity: .52; transform: translate3d(-1%, -1%, 0) scale(1.02); }
+}
+@keyframes lg-aurora-b{
+  0%, 100%{ opacity: .45; transform: translate3d(0, 0, 0) scale(1.06); }
+  50%{ opacity: .92; transform: translate3d(-3%, 1%, 0) scale(.92); }
+}
+@keyframes lg-bird-fly{
+  0%{ opacity: 0; transform: translate3d(-8vw, 0, 0) scaleY(1); }
+  6%{ opacity: .72; }
+  25%{ opacity: .68; transform: translate3d(24vw, calc(var(--bow, -3vh) * .9), 0) scaleY(.8); }
+  50%{ opacity: .62; transform: translate3d(55vw, var(--bow, -3vh), 0) scaleY(1); }
+  75%{ opacity: .66; transform: translate3d(84vw, calc(var(--bow, -3vh) * .45), 0) scaleY(.82); }
+  94%{ opacity: .5; }
+  100%{ opacity: 0; transform: translate3d(112vw, 0, 0) scaleY(1); }
+}
+@keyframes lg-stream{
+  0%, 100%{ opacity: .2; transform: translate3d(-10%, 0, 0) scaleX(.82); }
+  50%{ opacity: .9; transform: translate3d(16%, 0, 0) scaleX(1.08); }
+}
+
 /* 无 JS/打印：不依赖动画也能看到完整内容（动画都用 fill-mode: both 的 from 状态做起点，基态即终态） */
 @media print{
   .lg-fx{ display: none; }
@@ -544,6 +602,12 @@
     left: -28%; top: calc(var(--art-h) * .22);
     width: 128vw; height: calc(var(--art-h) * 1.3);
   }
+  .lg-aurora-a{ left: -2%; top: -10%; width: 82vw; height: calc(var(--art-h) * 1.05); }
+  .lg-aurora-b{ left: 28%; top: -4%; width: 68vw; height: calc(var(--art-h) * .95); }
+  .lg-stream{
+    left: 6%; top: calc(var(--art-h) * .54);
+    width: 84%; height: calc(var(--art-h) * .28);
+  }
   .lg-ripple{
     left: 16%; top: calc(var(--art-h) * .52);
     width: 68vw; height: calc(var(--art-h) * .62);
@@ -587,15 +651,19 @@
   .lg-scene:not([data-motion="full"]) .lg-orb,
   .lg-scene:not([data-motion="full"]) .lg-petal,
   .lg-scene:not([data-motion="full"]) .lg-ripple,
+  .lg-scene:not([data-motion="full"]) .lg-stream,
+  .lg-scene:not([data-motion="full"]) .lg-bird,
   .lg-scene:not([data-motion="full"]) .lg-spot,
   .lg-scene:not([data-motion="full"]) .lg-btn::before,
   .lg-scene:not([data-motion="full"]) .lg-btn::after{ display: none; }
   .lg-scene:not([data-motion="full"]) .lg-fx{ transform: none; transition: none; }
-  .lg-scene:not([data-motion="full"]) .lg-aura{
+  .lg-scene:not([data-motion="full"]) .lg-aura,
+  .lg-scene:not([data-motion="full"]) .lg-aurora{
     transform: none;
     animation: lg-glow-soft 7s ease-in-out infinite;
   }
-  .lg-scene:not([data-motion="full"]) .lg-aura-b{ animation-duration: 9s; }
+  .lg-scene:not([data-motion="full"]) .lg-aura-b,
+  .lg-scene:not([data-motion="full"]) .lg-aurora-b{ animation-duration: 9s; }
   .lg-scene:not([data-motion="full"]) .lg-card{ animation: lg-fade-in .5s ease both; }
   .lg-scene:not([data-motion="full"]) .lg-seal{
     animation: lg-fade-in .5s ease .15s both, lg-seal-glow 5s ease-in-out 1.2s infinite;

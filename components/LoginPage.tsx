@@ -82,6 +82,18 @@ const PETALS = [
   { x: '45%', s: 14, dur: '22s', d: '-9s', px: '50px', pr: '300deg' },
   { x: '19%', s: 17, dur: '17s', d: '-2s', px: '60px', pr: '-280deg' },
   { x: '39%', s: 13, dur: '13s', d: '-6s', px: '-40px', pr: '260deg' },
+  { x: '6%', s: 18, dur: '16s', d: '-12s', px: '58px', pr: '300deg' },
+  { x: '29%', s: 21, dur: '20s', d: '-3.5s', px: '-66px', pr: '-280deg' },
+  { x: '42%', s: 17, dur: '14s', d: '-8.5s', px: '48px', pr: '320deg' },
+  { x: '49%', s: 15, dur: '18s', d: '-1s', px: '-54px', pr: '-240deg' },
+];
+
+/** 飞鸟：几只小燕子从景观上方自左向右掠过（参考稿里的动态） */
+const BIRDS = [
+  { y: '9%', s: 20, dur: '34s', d: '-5s', bow: '-2.4vh' },
+  { y: '15%', s: 14, dur: '43s', d: '-17s', bow: '-1.6vh' },
+  { y: '6%', s: 12, dur: '49s', d: '-29s', bow: '-1.2vh' },
+  { y: '21%', s: 16, dur: '38s', d: '-23s', bow: '-2vh' },
 ];
 
 export const LoginPage: React.FC = () => {
@@ -234,7 +246,10 @@ export const LoginPage: React.FC = () => {
       <div className="lg-fx" aria-hidden="true">
         <span className="lg-aura lg-aura-a" />
         <span className="lg-aura lg-aura-b" />
+        <span className="lg-aurora lg-aurora-a" />
+        <span className="lg-aurora lg-aurora-b" />
         <span className="lg-mist" />
+        <span className="lg-stream" />
         <span className="lg-ripple" />
         <span className="lg-ripple lg-ripple-b" />
         {ORBS.map((o, i) => (
@@ -257,6 +272,17 @@ export const LoginPage: React.FC = () => {
             className="lg-petal"
             style={{ '--x': p.x, '--s': p.s, '--dur': p.dur, '--d': p.d, '--px': p.px, '--pr': p.pr } as React.CSSProperties}
           />
+        ))}
+        {BIRDS.map((b, i) => (
+          <span
+            key={`bird-${i}`}
+            className="lg-bird"
+            style={{ '--y': b.y, '--s': b.s, '--dur': b.dur, '--d': b.d, '--bow': b.bow } as React.CSSProperties}
+          >
+            <svg viewBox="0 0 26 12" aria-hidden="true">
+              <path d="M1 9 Q7 1 13 8 Q19 1 25 9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </span>
         ))}
       </div>
 

@@ -1,0 +1,3 @@
+# 登录页共享样式：改版后要立刻生效（Cloudflare 边缘/浏览器默认会给 4 小时缓存）
+/login/login.css
+  Cache-Control: public, max-age=0, must-revalidate

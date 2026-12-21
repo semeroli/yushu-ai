@@ -59,7 +59,8 @@ check('Navbar 不再用 setIsAuthOpen（改由 App 传 onAuthClick）', !navSrc.
 
 // ---------- 3. 登录页关键样式（2026-12-21 起抽到 /login/login.css，SPA 与落地页共用） ----------
 check('样式抽到共享文件 public/login/login.css，并随构建进入 dist', css.length > 15000 && distCss === css, `${css.length}B / dist ${distCss.length}B`);
-check('index.html 用 <link> 引 /login/login.css，不再内联登录样式', /<link rel="stylesheet" href="\/login\/login\.css"/.test(shell) && !shell.includes('.lg-scene{'));
+check('index.html 用 <link> 引 /login/login.css（带版本号防缓存），不再内联登录样式', /<link rel="stylesheet" href="\/login\/login\.css\?v=[0-9a-z]+"/.test(shell) && !shell.includes('.lg-scene{'));
+check('共享样式设置了立即失效缓存（public/_headers，next build 后进 dist）', fs.existsSync('public/_headers') && fs.readFileSync('public/_headers', 'utf8').includes('/login/login.css') && fs.readFileSync('public/_headers', 'utf8').includes('max-age=0') && fs.existsSync(path.join(DIST, '_headers')));
 check('卡片是宣纸色磨砂（奶油渐变 + blur）', /\.lg-card\{[^}]*linear-gradient\(168deg/.test(css) && /\.lg-card\{[\s\S]*?backdrop-filter: blur\(22px\)/.test(css));
 check('输入框是全圆角胶囊', /\.lg-field input\{[^}]*border-radius: 999px/.test(css.replace(/\s+/g, ' ')) || /\.lg-field input\{[\s\S]*?border-radius: 999px/.test(css));
 check('按钮是玉青横向渐变胶囊', css.includes('linear-gradient(90deg, #047857 0%, #0b9c6e 52%, #10b981 100%)'));
@@ -95,30 +96,32 @@ check('卡片入场关键帧只动 opacity/transform', (() => { const i = css.in
 check('内容基态可见（规则里没有 opacity: 0，动画关闭时不丢内容）', !rule('.lg-title').includes('opacity: 0') && !rule('.lg-swap .lg-title').includes('opacity: 0') && !rule('.lg-btn').includes('opacity: 0'));
 check('装饰层 aria-hidden（读屏不念）', /<div className="lg-fx" aria-hidden="true">/.test(loginSrc));
 check('登录/注册切换用 key={mode} 重放入场', /<div className="lg-swap" key=\{mode\}>/.test(loginSrc));
-check('光尘 16 / 光斑 6 / 花瓣 8（本轮加密，肉眼可见）', (loginSrc.match(/\{ x:/g) || []).length === 30, String((loginSrc.match(/\{ x:/g) || []).length));
+check('光尘 16 / 光斑 6 / 花瓣 12（加密花瓣，参考稿的飘落感）', (loginSrc.match(/\{ x:/g) || []).length === 34 && (loginSrc.match(/\{ x:/g) || []).length === 16 + 6 + 12, String((loginSrc.match(/\{ x:/g) || []).length));
+check('新增参考稿元素：彩霞（2 团）/ 飞鸟（4 只）/ 水面流光（1 道）', loginSrc.includes('lg-aurora-a') && loginSrc.includes('lg-aurora-b') && loginSrc.includes('lg-stream') && /const BIRDS = \[[\s\S]*?\{ y: '[\s\S]*?\{ y: '[\s\S]*?\{ y: '[\s\S]*?\{ y: '/.test(loginSrc) && (loginSrc.match(/className="lg-bird"/g) || []).length === 1 && css.includes('.lg-aurora-a{') && css.includes('.lg-bird{') && css.includes('.lg-stream{'));
+check('新增关键帧：彩霞呼吸/飞鸟掠过/水面流光', ['lg-aurora-a', 'lg-aurora-b', 'lg-bird-fly', 'lg-stream'].every((k) => css.includes(`@keyframes ${k}`)));
 check('指针视差：场景写 --mx/--my，氛围层按变量位移', css.includes('--mx: 0') && css.replace(/\s+/g, ' ').includes('translate3d(calc(var(--mx) * 18px), calc(var(--my) * 12px), 0)') && loginSrc.includes('--mx') && loginSrc.includes('--my'));
 check('卡片光标柔光 .lg-spot 跟随 --cx/--cy', css.includes('.lg-spot{') && css.replace(/\s+/g, ' ').includes('var(--cx, 50%) var(--cy, 0%)') && loginSrc.includes('--cx') && loginSrc.includes('lg-spot'));
 check('按钮入场扫光 + 每 4.6s 周期性扫光（不靠 hover 也能看到）', /\.lg-scene \.lg-btn::after\{[\s\S]*?lg-btn-sheen[\s\S]*?4\.6s infinite/.test(css));
 check('移动端基础规则只关大图缓推与薄雾/副柔光，保留柔光呼吸/光尘/花瓣/光斑', css.includes('.lg-bg{ object-position: 32% center; animation: none; }') && css.includes('.lg-mist, .lg-aura-b{ display: none; }') && !/\.lg-aura, \.lg-mist, \.lg-orb, \.lg-ripple\{ animation: none; \}/.test(css));
 check('竖屏手机/平板：景观带 --art-h 露在顶部、卡片整体下移（不再盖住动效画面）', css.includes('@media (max-width: 900px) and (orientation: portrait)') && css.includes('--art-h: clamp(190px, 74vw, 520px)') && css.includes('padding: calc(var(--art-h) - 6px) 16px 48px') && css.includes('flex-direction: column'));
 check('竖屏景观带：背景裁在景观带内并底部渐隐（取左中景观 26% 50%，保留缓推）', /\.lg-bg\{[\s\S]*?height: var\(--art-h\);[\s\S]*?object-position: 26% 50%;[\s\S]*?animation: lg-kenburns 30s/.test(css) && css.includes('mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgba(0,0,0,0) 100%)'));
-check('竖屏动效层收进景观带（35 个元件落在画面上，不再被卡片挡住）', /\.lg-fx\{[\s\S]*?inset: 0 0 auto 0;[\s\S]*?height: var\(--art-h\);/.test(css) && css.includes('left: calc(var(--x) * 1.75)') && css.includes('left: calc(var(--x) * 1.9)'));
+check('竖屏动效层收进景观带（46 个元件落在画面上，不再被卡片挡住）', /\.lg-fx\{[\s\S]*?inset: 0 0 auto 0;[\s\S]*?height: var\(--art-h\);/.test(css) && css.includes('left: calc(var(--x) * 1.75)') && css.includes('left: calc(var(--x) * 1.9)'));
 check('竖屏花瓣用景观带高度做飘落路径（@keyframes lg-petal-fall-sm）', css.includes('@keyframes lg-petal-fall-sm') && /\.lg-petal\{[\s\S]*?animation-name: lg-petal-fall-sm;/.test(css) && css.includes('calc(var(--art-h, 240px) * 1.02)'));
 check('矮屏手机（≤700 高）收一点景观带，主按钮留在首屏', css.includes('@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px)') && css.includes('--art-h: clamp(150px, 52vw, 230px)'));
 check('横屏手机：景观在左、卡片在右（--w 收窄到不溢出）', css.includes('--w: min(280px, 40vw)') && css.includes('justify-content: flex-end;'));
 const rmStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
 const rmBlock = css.slice(rmStart);
 check('减弱动态：用 :not([data-motion="full"]) 作用域，允许用户强制开启完整动效', rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-bg{ animation: none; }') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-motion-hint{ display: block; }'));
-check('减弱动态：不再整层删掉装饰，而是只留柔光呼吸 + 淡入（柔和版）', rmBlock.includes('animation: lg-glow-soft 7s ease-in-out infinite') && rmBlock.includes('animation: lg-fade-in .5s ease both') && rmBlock.includes('animation: lg-fade-in .5s ease .15s both, lg-seal-glow 5s ease-in-out 1.2s infinite'));
-check('减弱动态：位移类装饰（薄雾/光尘/光斑/花瓣/涟漪/光标光斑/按钮扫光）隐藏', rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-mist,') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-btn::after{ display: none; }') && rmBlock.includes('.lg-fx{ transform: none; transition: none; }'));
+check('减弱动态：不再整层删掉装饰，而是只留柔光/彩霞明暗呼吸 + 淡入（柔和版）', rmBlock.includes('animation: lg-glow-soft 7s ease-in-out infinite') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-aurora{') && rmBlock.includes('animation: lg-fade-in .5s ease both') && rmBlock.includes('animation: lg-fade-in .5s ease .15s both, lg-seal-glow 5s ease-in-out 1.2s infinite'));
+check('减弱动态：位移类装饰（薄雾/光尘/光斑/花瓣/涟漪/流光/飞鸟/光标光斑/按钮扫光）隐藏', rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-mist,') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-bird,') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-stream,') && rmBlock.includes('.lg-scene:not([data-motion="full"]) .lg-btn::after{ display: none; }') && rmBlock.includes('.lg-fx{ transform: none; transition: none; }'));
 check('登录页有「仍要观看完整动效」按钮（减弱动态时出现，记 localStorage）', loginSrc.includes('lg-motion-hint') && loginSrc.includes('lg-motion-btn') && loginSrc.includes("localStorage.getItem('lg-motion')") && loginSrc.includes("localStorage.setItem('lg-motion', 'full')") && loginSrc.includes('data-motion'));
 check('落地页已登录态复用同一张卡片（.lg-welcome，隐藏表单）', css.includes('.lg-card.is-in .lg-welcome{') && css.includes('.lg-card.is-in .lg-form,') && landing.includes('id="lg-welcome"') && landing.includes("classList.add('is-in')"));check('打印样式不输出装饰层', css.includes('@media print') && /@media print\{\s*\.lg-fx\{ display: none; \}/.test(css));
 
 // ---------- 4c. 落地页首屏整体搬到登录场景（2026-12-21） ----------
-check('落地页引入 /login/login.css 共用样式', landing.includes('<link rel="stylesheet" href="/login/login.css" />') && distLanding.includes('/login/login.css'));
+check('落地页引入 /login/login.css 共用样式（带版本号防缓存）', /<link rel="stylesheet" href="\/login\/login\.css\?v=[0-9a-z]+"/.test(landing) && distLanding.includes('/login/login.css?v='));
 check('落地页首屏是登录场景（section.lg-scene#login），原 Hero 已移除', landing.includes('<section class="lg-scene" id="login" aria-labelledby="login-title">') && !landing.includes('class="hero-copy"') && !landing.includes('class="hero-grid"'));
 check('落地页保留后续内容：能力/流程/资源/页脚', ['id="abilities"', 'id="how"', 'id="resources"', 'class="footer"'].every((s) => landing.includes(s)));
-check('落地页动效层 35 个元件（16 光尘 + 6 光斑 + 8 花瓣 + 2 涟漪 + 2 柔光 + 1 薄雾）', (() => { const i = landing.indexOf('<div class="lg-fx"'); const fx = landing.slice(i, landing.indexOf('<div class="lg-card"', i)); return (fx.match(/<span class="lg-(mote|orb|petal|ripple|aura|mist)/g) || []).length === 35 && fx.includes('aria-hidden="true"'); })());
+check('落地页动效层 46 个元件（16 光尘 + 6 光斑 + 12 花瓣 + 2 涟漪 + 2 柔光 + 2 彩霞 + 1 薄雾 + 1 流光 + 4 飞鸟）', (() => { const i = landing.indexOf('<div class="lg-fx"'); const fx = landing.slice(i, landing.indexOf('<div class="lg-card"', i)); return (fx.match(/<span class="lg-(mote|orb|petal|ripple|aura|mist|aurora|stream|bird)\b/g) || []).length === 46 && fx.includes('aria-hidden="true"') && (fx.match(/class="lg-bird"/g) || []).length === 4; })());
 check('落地页首屏高度扣掉实测导航高度（--nav-h，默认 80px）', landing.includes('calc(100svh - var(--nav-h, 80px))') && landing.includes("setProperty('--nav-h'") && landing.includes('syncNavH'));
 check('落地页底部有「向下了解」引导条，可跳到 #abilities', landing.includes('class="lg-cue" href="#abilities"') && landing.includes('@keyframes lg-cue-bob') && landing.includes('class="lg-legal"'));
 check('落地页登录脚本调真实接口：/api/auth/login|register|me', landing.includes("'/api/auth/login'") && landing.includes("'/api/auth/register'") && landing.includes("'/api/auth/me'"));
