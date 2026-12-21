@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
               onClick={onAuthClick}
               className="px-5 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-full hover:bg-emerald-500 transition-all active:scale-95"
             >
-              立即注册
+              立即登录
             </button>
           )}
         </div>
@@ -152,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
                 <button onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }} className="w-full py-3 bg-red-500/10 text-red-500 font-semibold rounded-xl">退出登录（{user.email}）</button>
               </>
             ) : (
-              <button onClick={() => { setIsMobileMenuOpen(false); onAuthClick(); }} className="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl">立即注册</button>
+              <button onClick={() => { setIsMobileMenuOpen(false); onAuthClick(); }} className="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl">立即登录</button>
             )}
           </MotionDiv>
         )}

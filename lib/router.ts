@@ -92,6 +92,7 @@ export function navigate(target: string, options: { replace?: boolean } = {}): v
 
 export type Route =
   | { name: 'home' }
+  | { name: 'login' }
   | { name: 'blog' }
   | { name: 'post'; slug: string }
   | { name: 'admin' };
@@ -99,6 +100,9 @@ export type Route =
 /** 路径 → 视图。App 与各处共用这一套判断，避免两处写歪 */
 export function parsePath(pathname: string): Route {
   const path = (pathname || '/').replace(/\/+$/, '') || '/';
+
+  // 独立全屏登录页（2026-12-21）：不套站点导航/页脚
+  if (path === '/login') return { name: 'login' };
 
   if (path === '/blog') return { name: 'blog' };
 

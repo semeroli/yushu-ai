@@ -7,17 +7,17 @@ import { Admin } from './components/Admin';
 import { Blog } from './components/Blog';
 import { BlogPost } from './components/BlogPost';
 import { BlogAdmin } from './components/BlogAdmin';
+import { LoginPage } from './components/LoginPage';
 import { Footer } from './components/Footer';
-import { PaymentModal, AuthModal } from './components/Modals';
+import { PaymentModal } from './components/Modals';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { ROUTE_EVENT, navigate, parsePath, upgradeLegacyHash } from './lib/router';
 
-type View = 'home' | 'blog' | 'post' | 'admin';
+type View = 'home' | 'login' | 'blog' | 'post' | 'admin';
 
 function AppContent() {
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [view, setView] = useState<View>('home');
   const [blogSlug, setBlogSlug] = useState<string | null>(null);
 
@@ -29,6 +29,13 @@ function AppContent() {
       upgradeLegacyHash();
 
       const route = parsePath(window.location.pathname);
+
+      if (route.name === 'login') {
+        setBlogSlug(null);
+        setView('login');
+        window.scrollTo(0, 0);
+        return;
+      }
 
       if (route.name === 'post') {
         setBlogSlug(route.slug);
@@ -116,14 +123,19 @@ function AppContent() {
     { name: '教育资源网', url: 'https://www.cnki.net/' },
   ];
 
+  // 独立全屏登录页（2026-12-21）：不套站点导航、页脚与弹窗
+  if (view === 'login') {
+    return <LoginPage />;
+  }
+
   return (
     <div className="min-h-screen bg-paper dark:bg-[#050505] text-link dark:text-white transition-colors duration-300 selection:bg-emerald-500/30">
-      <Navbar onAuthClick={() => setIsAuthOpen(true)} onHome={goHome} />
+      <Navbar onAuthClick={() => navigate('/login')} onHome={goHome} />
 
       <main>
         {view === 'home' && (
           <>
-            <Hero onStartClick={() => setIsAuthOpen(true)} onLearnMore={() => navigate('/blog')} />
+            <Hero onStartClick={() => navigate('/login')} onLearnMore={() => navigate('/blog')} />
 
             <section className="py-12 border-y border-black/5 dark:border-white/5 bg-black/[0.01] dark:bg-white/[0.01]">
               <div className="max-w-7xl mx-auto px-6">
@@ -147,7 +159,7 @@ function AppContent() {
 
             <FeatureGrid />
 
-            <AIPortal onRequireAuth={() => setIsAuthOpen(true)} />
+            <AIPortal onRequireAuth={() => navigate('/login')} />
           </>
         )}
 
@@ -164,7 +176,6 @@ function AppContent() {
       <Footer />
 
       <PaymentModal isOpen={isPaymentOpen} onClose={() => setIsPaymentOpen(false)} />
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
   );
 }
