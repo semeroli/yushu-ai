@@ -110,6 +110,7 @@
 }
 .lg-sub{
   margin: 0;
+  font-weight: 400;
   font-family: "STKaiti", "KaiTi", "楷体", "Noto Serif SC", serif;
   font-size: calc(var(--w) * .0425);
   line-height: 1.45;
@@ -145,7 +146,7 @@
   top: 50%; transform: translateY(-50%);
   width: calc(var(--w) * .044);
   height: calc(var(--w) * .044);
-  color: #8fa89e;
+  color: #5f7d70;
   pointer-events: none;
   transition: color .2s ease, transform .25s cubic-bezier(.22,.8,.2,1);
 }
@@ -172,7 +173,7 @@
   -webkit-appearance: none;
   appearance: none;
 }
-.lg-scene .lg-field input::placeholder{ color: #9bb0a8; opacity: 1; }
+.lg-scene .lg-field input::placeholder{ color: #5b7468; opacity: 1; }
 .lg-scene .lg-field input:focus{
   border-color: #34b48c;
   background-color: #fff;
@@ -235,12 +236,16 @@
 
 .lg-foot{
   margin: calc(var(--w) * .022) 0 0;
-  font-size: calc(var(--w) * .0346);
+  font-size: max(13px, calc(var(--w) * .0346));
   line-height: 1.55;
-  color: #768e85;
+  color: #47695c;
 }
 .lg-link{
-  background: none; border: none; padding: 0; margin-left: .25em;
+  background: none; border: none;
+  display: inline-block;
+  padding: 8px 6px;
+  margin: -8px -6px -8px calc(.25em - 6px);
+  min-height: 32px;
   font: inherit;
   color: #047857;
   cursor: pointer;
@@ -258,11 +263,11 @@
   font-size: 12px;
   line-height: 1.5;
   letter-spacing: .02em;
-  color: rgba(24,52,41,.74);
-  /* 背景是浅色水景，纯文字会被亮部吞掉：加一层很淡的奶油色磨砂底 */
-  padding: 5px 12px;
+  color: #14362a;
+  /* 背景是浅色水景，纯文字会被亮部吞掉：加一层奶油色磨砂底 */
+  padding: 6px 14px;
   border-radius: 14px;
-  background: rgba(252,249,240,.52);
+  background: rgba(252,249,240,.78);
   -webkit-backdrop-filter: blur(8px) saturate(110%);
   backdrop-filter: blur(8px) saturate(110%);
   animation: lg-rise .7s cubic-bezier(.22,.8,.2,1) .92s both;
@@ -274,9 +279,9 @@
 .lg-motion-hint{
   display: none;
   margin: calc(var(--w) * .024) 0 0;
-  font-size: calc(var(--w) * .0315);
+  font-size: max(12.5px, calc(var(--w) * .0315));
   line-height: 1.55;
-  color: #6f857c;
+  color: #4a665b;
 }
 .lg-motion-btn{
   margin-left: .5em;
@@ -546,6 +551,10 @@
 }
 
 @media (max-width: 900px){
+  /* iOS：输入框字号 <16px 时聚焦会自动放大页面；高度抬到 46px 以上更好点 */
+  .lg-scene .lg-field input{ font-size: 16px; height: max(46px, calc(var(--w) * .1124)); }
+  .lg-scene .lg-btn{ min-height: 46px; }
+  .lg-legal{ font-size: 12.5px; }
   .lg-scene{
     --w: min(440px, calc(100vw - 32px));
     --art-h: clamp(190px, 58vw, 480px);
@@ -561,8 +570,8 @@
     left: 12px; right: 12px; bottom: 12px;
     justify-content: center;
     text-align: center;
-    padding: 5px 12px;
-    color: rgba(24,52,41,.74);
+    padding: 6px 12px;
+    color: #14362a;
   }
 }
 @media (max-width: 420px){

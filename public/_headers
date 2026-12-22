@@ -1,3 +1,7 @@
 # 登录页共享样式：改版后要立刻生效（Cloudflare 边缘/浏览器默认会给 4 小时缓存）
 /login/login.css
   Cache-Control: public, max-age=0, must-revalidate
+
+# 全站设计令牌（颜色/字体）：与样式同步失效，避免改了色用户还看旧值
+/tokens.css
+  Cache-Control: public, max-age=0, must-revalidate

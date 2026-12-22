@@ -1,7 +1,6 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { X, ShieldCheck } from 'lucide-react';
-import { MotionDiv } from '../lib/motion';
+import React, { useEffect, useId, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
 
 interface ModalProps {
   isOpen: boolean;
@@ -10,58 +9,104 @@ interface ModalProps {
   children: React.ReactNode;
 }
 
-const BaseModal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => (
-  <AnimatePresence>
-    {isOpen && (
-      <div className="fixed inset-0 z-[110] flex items-center justify-center px-4">
-        <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm" />
-        <MotionDiv initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="relative w-full max-w-md bg-paper dark:bg-[#0f0f0f] border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-          <div className="p-8">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold tracking-tight text-link dark:text-white serif-zh">{title}</h3>
-              <button onClick={onClose} className="p-2 text-link/40 dark:text-white/40 hover:text-link dark:hover:text-white transition-colors"><X className="w-5 h-5" /></button>
-            </div>
-            {children}
-          </div>
-        </MotionDiv>
-      </div>
-    )}
-  </AnimatePresence>
-);
+/**
+ * 通用弹窗底座（带无障碍语义）。
+ * - role="dialog" + aria-modal + aria-labelledby 指向标题
+ * - Esc 关闭；Tab 焦点圈定在弹窗内；打开时把焦点移入，关闭后还原到触发元素
+ *
+ * 注：2026-12-22 清掉了不再被任何页面引用的 PaymentModal（在线支付未开通，
+ * 且其示意二维码依赖第三方 api.qrserver.com）。
+ */
+export const BaseModal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
 
-// P1 修复: 支付弹窗保留，但标注二维码为示意
-// 2026-12-15：在线支付通道尚未开通、弹窗入口也未接；文案改为如实说明「筹备中」，
-// 不再写「解锁 Gemini 3 Pro / ¥299/年」这类与实际能力、实际供应商都不符的承诺。
-export const PaymentModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => (
-  <BaseModal isOpen={isOpen} onClose={onClose} title="专业版（筹备中）">
-    <div className="space-y-6 text-center">
-      <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 flex gap-4 text-left">
-        <div className="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center shrink-0"><ShieldCheck className="w-6 h-6 text-white" /></div>
-        <div>
-          <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">专业版功能筹备中</p>
-          <p className="text-xs text-link/40 dark:text-white/40">在线开通入口尚未上线，目前站内所有功能注册后即可使用</p>
-        </div>
-      </div>
-      <div className="flex flex-col items-center gap-4 py-4">
-        <div className="relative p-3 bg-white rounded-2xl w-48 h-48 shadow-inner border border-black/5">
-          <img
-            src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=WeChatPay_Placeholder"
-            alt="支付二维码（示意）"
-            className="w-full h-full"
+  useEffect(() => {
+    if (!isOpen) return;
+    lastFocus.current = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    const focusable = () =>
+      panel
+        ? Array.from(
+            panel.querySelectorAll<HTMLElement>(
+              'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])',
+            ),
+          )
+        : [];
+    (focusable()[0] || panel)?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      lastFocus.current?.focus?.();
+    };
+  }, [isOpen, onClose]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center px-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            aria-hidden="true"
+            className="absolute inset-0 bg-ink/55 backdrop-blur-sm"
           />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/5 rounded-2xl pointer-events-none">
-            <span className="text-[10px] font-bold text-black/20 uppercase tracking-widest">示意二维码</span>
-          </div>
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            className="relative w-full max-w-md bg-surface border border-line rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
+          >
+            <div className="p-8">
+              <div className="flex justify-between items-center mb-6">
+                <h2 id={titleId} className="text-xl font-bold tracking-tight text-ink serif-zh">
+                  {title}
+                </h2>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="关闭弹窗"
+                  className="p-2.5 -m-2.5 text-ink-3 hover:text-ink rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
+                >
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+              {children}
+            </div>
+          </motion.div>
         </div>
-        <p className="text-xs text-link/30 dark:text-white/30 leading-relaxed">
-          此二维码仅为界面示意，无法完成支付。<br />
-          正式开通时间与方式会在博客公告，<br />
-          也可发邮件至 <span className="text-emerald-600 dark:text-emerald-400">lablabe@126.com</span> 咨询
-        </p>
-      </div>
-      <button onClick={onClose} className="w-full py-3 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-500 transition-all">
-        关闭
-      </button>
-    </div>
-  </BaseModal>
-);
+      )}
+    </AnimatePresence>
+  );
+};

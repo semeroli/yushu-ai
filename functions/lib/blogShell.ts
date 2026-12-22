@@ -25,7 +25,10 @@ export const SITE_NAME = '语枢 AI';
 export const SITE_TAGLINE = '让每一堂语文课充满智慧';
 export const SITE_DESC =
   '语枢 AI 是面向语文教师的 AI 教学助手，提供古诗文鉴赏、教案生成、作文批改与阅读理解四大能力。';
-export const FALLBACK_IMAGE = '/favicon.svg';
+/** 站点默认分享图：1200×630 PNG（public/og-cover.png），无封面的文章与列表页共用 */
+export const FALLBACK_IMAGE = '/og-cover.png';
+export const FALLBACK_IMAGE_W = 1200;
+export const FALLBACK_IMAGE_H = 630;
 
 export function escapeHtml(value: unknown): string {
   return String(value ?? '')
@@ -118,17 +121,28 @@ export function injectMeta(shell: string, meta: PageMeta, origin: string): strin
     out = out.replace('</head>', `  ${descTag}\n</head>`);
   }
 
+  const usingFallback = !meta.image;
   const head: string[] = [
     `<link rel="canonical" href="${escapeHtml(meta.url)}" />`,
     `<meta property="og:type" content="${meta.type === 'article' ? 'article' : 'website'}" />`,
     `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:locale" content="zh_CN" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${desc}" />`,
     `<meta property="og:url" content="${escapeHtml(meta.url)}" />`,
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
+    // 只有默认封面图知道确定尺寸（1200×630）；文章自定义封面尺寸未知，不瞎写宽高
+    ...(usingFallback
+      ? [
+          `<meta property="og:image:width" content="${FALLBACK_IMAGE_W}" />`,
+          `<meta property="og:image:height" content="${FALLBACK_IMAGE_H}" />`,
+          `<meta property="og:image:alt" content="${escapeHtml(SITE_NAME)} · ${escapeHtml(SITE_TAGLINE)}" />`,
+        ]
+      : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${desc}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
   ];
   if (meta.robots) head.push(`<meta name="robots" content="${escapeHtml(meta.robots)}" />`);
 

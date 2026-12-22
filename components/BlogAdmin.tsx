@@ -110,7 +110,7 @@ export const BlogAdmin: React.FC = () => {
             <button
               onClick={load}
               disabled={busy}
-              className="ml-auto px-3 py-1.5 text-sm rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 transition-colors"
+              className="ml-auto px-3 py-1.5 text-sm rounded-lg bg-ink/10 hover:bg-ink/10 transition-colors"
             >
               刷新
             </button>
@@ -129,24 +129,24 @@ export const BlogAdmin: React.FC = () => {
                   setImagesBusy(false);
                 }
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-ink/10 hover:bg-ink/10 transition-colors"
             >
               <Folder className="w-4 h-4" /> 图片总览
             </button>
             <button
               onClick={() => setEditing({ ...EMPTY })}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors"
             >
               <Plus className="w-4 h-4" /> 新建文章
             </button>
           </div>
 
-          {msg && <p className="text-sm text-red-500 mb-4">{msg}</p>}
-          {busy && <p className="text-link/40 dark:text-white/40 py-12 text-center">加载中…</p>}
+          {msg && <p className="text-sm text-red-600 dark:text-red-400 mb-4">{msg}</p>}
+          {busy && <p className="text-ink-3 py-12 text-center">加载中…</p>}
 
-          <div className="overflow-x-auto rounded-2xl border border-black/10 dark:border-white/10">
+          <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full text-sm">
-              <thead className="bg-black/5 dark:bg-white/5 text-link/60 dark:text-white/60">
+              <thead className="bg-ink/5 text-ink-2">
                 <tr>
                   <th className="text-left p-3 font-medium">标题</th>
                   <th className="text-left p-3 font-medium">状态</th>
@@ -156,10 +156,10 @@ export const BlogAdmin: React.FC = () => {
               </thead>
               <tbody>
                 {posts.map((p) => (
-                  <tr key={p.id} className="border-t border-black/5 dark:border-white/5">
+                  <tr key={p.id} className="border-t border-line">
                     <td className="p-3">
-                      <div className="font-medium text-link dark:text-white line-clamp-1">{p.title}</div>
-                      <div className="text-xs text-link/40 dark:text-white/40">/{p.slug}</div>
+                      <div className="font-medium text-ink line-clamp-1">{p.title}</div>
+                      <div className="text-xs text-ink-3">/{p.slug}</div>
                     </td>
                     <td className="p-3">
                       {p.status === 'published' ? (
@@ -167,12 +167,12 @@ export const BlogAdmin: React.FC = () => {
                           <Eye className="w-3.5 h-3.5" /> 已发布
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-link/40 dark:text-white/40 text-xs font-medium">
+                        <span className="inline-flex items-center gap-1 text-ink-3 text-xs font-medium">
                           <EyeOff className="w-3.5 h-3.5" /> 草稿
                         </span>
                       )}
                     </td>
-                    <td className="p-3 text-link/50 dark:text-white/50">
+                    <td className="p-3 text-ink-2">
                       {new Date(p.updated_at).toLocaleDateString('zh-CN')}
                     </td>
                     <td className="p-3 text-right whitespace-nowrap">
@@ -181,7 +181,7 @@ export const BlogAdmin: React.FC = () => {
                           href={'/blog/' + encodeURIComponent(p.slug)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2 text-link/50 dark:text-white/50 hover:text-emerald-600 transition-colors"
+                          className="p-2 text-ink-2 hover:text-emerald-600 transition-colors"
                           title="查看"
                         >
                           <ExternalLink className="w-4 h-4" />
@@ -201,7 +201,7 @@ export const BlogAdmin: React.FC = () => {
                           }
                           load();
                         }}
-                        className="p-2 text-emerald-600 hover:bg-emerald-500/10 rounded-lg transition-colors"
+                        className="p-2 text-emerald-600 hover:bg-emerald-700/10 rounded-lg transition-colors"
                         title={p.status === 'published' ? '下架（改回草稿）' : '发布'}
                       >
                         {p.status === 'published' ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -214,7 +214,7 @@ export const BlogAdmin: React.FC = () => {
                             content_html: p.content_html, status: p.status as any,
                           })
                         }
-                        className="p-2 text-link/60 dark:text-white/60 hover:text-emerald-600 transition-colors"
+                        className="p-2 text-ink-2 hover:text-emerald-600 transition-colors"
                         title="编辑"
                       >
                         <Pencil className="w-4 h-4" />
@@ -227,7 +227,7 @@ export const BlogAdmin: React.FC = () => {
                           setBusy(false);
                           load();
                         }}
-                        className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                        className="p-2 text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                         title="删除"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -237,7 +237,7 @@ export const BlogAdmin: React.FC = () => {
                 ))}
                 {posts.length === 0 && !busy && (
                   <tr>
-                    <td colSpan={4} className="p-8 text-center text-link/40 dark:text-white/40">
+                    <td colSpan={4} className="p-8 text-center text-ink-3">
                       还没有文章，点击右上角「新建文章」开始写作。
                     </td>
                   </tr>
@@ -248,11 +248,11 @@ export const BlogAdmin: React.FC = () => {
 
           {/* R2 图片总览面板（可选折叠） */}
           {showImages && (
-            <div className="mt-8 rounded-2xl border border-black/10 dark:border-white/10 p-4">
+            <div className="mt-8 rounded-xl border border-line p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Folder className="w-4 h-4 text-emerald-500" />
                 <h3 className="text-lg font-semibold">R2 图片总览</h3>
-                <span className="text-xs text-link/40 dark:text-white/40">
+                <span className="text-xs text-ink-3">
                   桶里所有对象 + 是否被文章引用（「未引用」即编辑器里已删但桶里仍残留的孤儿文件）
                 </span>
                 <button
@@ -265,7 +265,7 @@ export const BlogAdmin: React.FC = () => {
                       })
                       .finally(() => setImagesBusy(false));
                   }}
-                  className="ml-auto px-3 py-1.5 text-xs rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 transition-colors"
+                  className="ml-auto px-3 py-1.5 text-xs rounded-lg bg-ink/10 hover:bg-ink/10 transition-colors"
                 >
                   刷新
                 </button>
@@ -307,17 +307,17 @@ export const BlogAdmin: React.FC = () => {
                 </button>
               </div>
 
-              {imagesBusy && <p className="text-xs text-link/40 dark:text-white/40 py-4 text-center">加载中…</p>}
+              {imagesBusy && <p className="text-xs text-ink-3 py-4 text-center">加载中…</p>}
 
               {!imagesBusy && images && (
                 <>
-                  <p className="text-xs text-link/50 dark:text-white/50 mb-2">
+                  <p className="text-xs text-ink-2 mb-2">
                     共 {images.length} 个对象 · 未引用 {images.filter((i) => i.ref_count === 0).length} 个 ·
                     已引用 {images.filter((i) => i.ref_count > 0).length} 个
                   </p>
-                  <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+                  <div className="overflow-x-auto rounded-xl border border-line">
                     <table className="w-full text-sm">
-                      <thead className="bg-black/5 dark:bg-white/5 text-link/60 dark:text-white/60">
+                      <thead className="bg-ink/5 text-ink-2">
                         <tr>
                           <th className="text-left p-2.5 font-medium">对象键名</th>
                           <th className="text-left p-2.5 font-medium">大小</th>
@@ -327,10 +327,10 @@ export const BlogAdmin: React.FC = () => {
                       </thead>
                       <tbody>
                         {images.map((i) => (
-                          <tr key={i.key} className="border-t border-black/5 dark:border-white/5">
+                          <tr key={i.key} className="border-t border-line">
                             <td className="p-2.5 font-mono text-xs break-all max-w-[360px]">{i.key}</td>
                             <td className="p-2.5 text-xs whitespace-nowrap">{(i.size / 1024).toFixed(1)} KB</td>
-                            <td className="p-2.5 text-xs text-link/50 dark:text-white/50 whitespace-nowrap">
+                            <td className="p-2.5 text-xs text-ink-2 whitespace-nowrap">
                               {new Date(i.last_modified).toLocaleString('zh-CN')}
                             </td>
                             <td className="p-2.5">
@@ -339,12 +339,12 @@ export const BlogAdmin: React.FC = () => {
                                   <CheckCircle2 className="w-3.5 h-3.5" /> {i.ref_count} 处引用
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-link/40 dark:text-white/40 text-xs">
+                                <span className="inline-flex items-center gap-1 text-ink-3 text-xs">
                                   <X className="w-3.5 h-3.5" /> 未引用
                                 </span>
                               )}
                               {i.refs.length > 0 && (
-                                <div className="text-[11px] text-link/40 dark:text-white/40 mt-1">
+                                <div className="text-[11px] text-ink-3 mt-1">
                                   {i.refs.join(', ')}
                                 </div>
                               )}
@@ -549,7 +549,7 @@ export const BlogAdmin: React.FC = () => {
       title={title}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="p-2 rounded-lg text-link/70 dark:text-white/70 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+      className="p-2 rounded-lg text-ink-2 hover:bg-ink/5 transition-colors"
     >
       {children}
     </button>
@@ -561,7 +561,7 @@ export const BlogAdmin: React.FC = () => {
         <div className="flex items-center gap-3 mb-6">
           <button
             onClick={() => setEditing(null)}
-            className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg hover:bg-ink/5 transition-colors"
             title="返回列表"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -573,7 +573,7 @@ export const BlogAdmin: React.FC = () => {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                 f.status === 'published'
                   ? 'border-emerald-500 text-emerald-600'
-                  : 'border-black/15 dark:border-white/15 text-link/60 dark:text-white/60'
+                  : 'border-line-strong dark:border-white/15 text-ink-2 '
               }`}
             >
               {f.status === 'published' ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -582,7 +582,7 @@ export const BlogAdmin: React.FC = () => {
             <button
               onClick={save}
               disabled={busy}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-50"
             >
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} 保存
             </button>
@@ -590,7 +590,7 @@ export const BlogAdmin: React.FC = () => {
         </div>
 
         {msg && (
-          <p className={`text-sm mb-4 ${msg.includes('失败') || msg.includes('错误') ? 'text-red-500' : 'text-emerald-600'}`}>
+          <p className={`text-sm mb-4 ${msg.includes('失败') || msg.includes('错误') ? 'text-red-600 dark:text-red-400' : 'text-emerald-600'}`}>
             {msg}
           </p>
         )}
@@ -600,29 +600,29 @@ export const BlogAdmin: React.FC = () => {
             value={f.title}
             onChange={(e) => setField('title', e.target.value)}
             placeholder="文章标题"
-            className="w-full text-2xl font-bold bg-transparent border-b-2 border-black/10 dark:border-white/10 focus:border-emerald-500 outline-none py-2 px-1"
+            className="w-full text-2xl font-bold bg-transparent border-b-2 border-line focus:border-emerald-500 outline-none py-2 px-1"
           />
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-link/50 dark:text-white/50">自定义链接（英文/数字，留空自动生成）</label>
+              <label className="text-xs text-ink-2">自定义链接（英文/数字，留空自动生成）</label>
               <div className="flex items-center gap-1 mt-1">
-                <span className="text-link/40 dark:text-white/40 text-sm">/post/</span>
+                <span className="text-ink-3 text-sm">/post/</span>
                 <input
                   value={f.slug}
                   onChange={(e) => setField('slug', e.target.value)}
                   placeholder="my-article"
-                  className="flex-1 bg-transparent border border-black/10 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="flex-1 bg-transparent border border-line rounded-lg px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
             <div>
-              <label className="text-xs text-link/50 dark:text-white/50">封面图</label>
+              <label className="text-xs text-ink-2">封面图</label>
               <div className="flex items-center gap-2 mt-1">
                 <input
                   value={f.cover_image}
                   onChange={(e) => setField('cover_image', e.target.value)}
                   placeholder="封面图片网址（可上传）"
-                  className="flex-1 bg-transparent border border-black/10 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="flex-1 bg-transparent border border-line rounded-lg px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
                 {/^https?:\/\//.test(f.cover_image) && !f.cover_image.includes('/api/blog-media/') && (
                   <button
@@ -641,24 +641,24 @@ export const BlogAdmin: React.FC = () => {
                     {coverUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : '转存'}
                   </button>
                 )}
-                <label className="relative cursor-pointer px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 text-sm hover:bg-black/10 transition-colors">
+                <label className="relative cursor-pointer px-3 py-1.5 rounded-lg bg-ink/10 text-sm hover:bg-ink/10 transition-colors">
                   {coverUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : '上传'}
                   <input type="file" accept="image/*" className="hidden" onChange={onPickCoverImage} />
                 </label>
               </div>
               {f.cover_image && (
-                <img src={f.cover_image} alt="封面预览" className="mt-2 h-20 rounded-lg object-cover border border-black/10 dark:border-white/10" />
+                <img src={f.cover_image} alt="封面预览" className="mt-2 h-20 rounded-lg object-cover border border-line" />
               )}
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-link/50 dark:text-white/50">摘要（列表页显示，可留空）</label>
+            <label className="text-xs text-ink-2">摘要（列表页显示，可留空）</label>
             <textarea
               value={f.excerpt}
               onChange={(e) => setField('excerpt', e.target.value)}
               rows={2}
-              className="w-full mt-1 bg-transparent border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm outline-none focus:border-emerald-500 resize-none"
+              className="w-full mt-1 bg-transparent border border-line rounded-lg px-3 py-2 text-sm outline-none focus:border-emerald-500 resize-none"
             />
           </div>
 
@@ -672,37 +672,37 @@ export const BlogAdmin: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   editingView === v
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-black/5 dark:bg-white/10 text-link/60 dark:text-white/60 hover:bg-black/10 dark:hover:bg-white/20'
+                    : 'bg-ink/10 text-ink-2 hover:bg-ink/15'
                 }`}
               >
                 {v === 'edit' ? '编辑' : v === 'split' ? '分屏预览' : '预览'}
               </button>
             ))}
-            <span className="ml-2 text-xs text-link/40 dark:text-white/40">右侧/预览区随输入实时更新</span>
+            <span className="ml-2 text-xs text-ink-3">右侧/预览区随输入实时更新</span>
           </div>
 
           {/* 工具栏（始终在顶部，横跨） */}
-          <div className="flex flex-wrap items-center gap-1 p-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] sticky top-16 z-20 mb-3">
+          <div className="flex flex-wrap items-center gap-1 p-1.5 rounded-xl border border-line bg-ink/[0.02] sticky top-16 z-20 mb-3">
             <ToolBtn onClick={() => exec('bold')} title="加粗"><Bold className="w-4 h-4" /></ToolBtn>
             <ToolBtn onClick={() => exec('italic')} title="斜体"><Italic className="w-4 h-4" /></ToolBtn>
             <ToolBtn onClick={() => exec('underline')} title="下划线"><Underline className="w-4 h-4" /></ToolBtn>
-            <span className="w-px h-5 bg-black/10 dark:bg-white/10 mx-1" />
+            <span className="w-px h-5 bg-ink/10 mx-1" />
             <ToolBtn onClick={() => exec('formatBlock', '<h2>')} title="二级标题"><Heading2 className="w-4 h-4" /></ToolBtn>
             <ToolBtn onClick={() => exec('formatBlock', '<h3>')} title="三级标题"><Heading3 className="w-4 h-4" /></ToolBtn>
             <ToolBtn onClick={() => exec('insertUnorderedList')} title="无序列表"><List className="w-4 h-4" /></ToolBtn>
             <ToolBtn onClick={() => exec('insertOrderedList')} title="有序列表"><ListOrdered className="w-4 h-4" /></ToolBtn>
             <ToolBtn onClick={insertLink} title="插入链接"><Link2 className="w-4 h-4" /></ToolBtn>
-            <span className="w-px h-5 bg-black/10 dark:bg-white/10 mx-1" />
+            <span className="w-px h-5 bg-ink/10 mx-1" />
             <ToolBtn onClick={insertImageByUrl} title="插入图片链接"><ImagePlus className="w-4 h-4" /></ToolBtn>
-            <label className="relative cursor-pointer p-2 rounded-lg text-link/70 dark:text-white/70 hover:bg-black/5 dark:hover:bg-white/10 transition-colors" title="上传并插入图片">
+            <label className="relative cursor-pointer p-2 rounded-lg text-ink-2 hover:bg-ink/5 transition-colors" title="上传并插入图片">
               {imgUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
               <input type="file" accept="image/*" className="hidden" onChange={onPickContentImage} />
             </label>
-            <span className="w-px h-5 bg-black/10 dark:bg-white/10 mx-1" />
+            <span className="w-px h-5 bg-ink/10 mx-1" />
             <ToolBtn onClick={rehostContentImages} title="把正文里所有外链图片批量转存到本站">
               <Download className="w-4 h-4" />
             </ToolBtn>
-            <span className="w-px h-5 bg-black/10 dark:bg-white/10 mx-1" />
+            <span className="w-px h-5 bg-ink/10 mx-1" />
             <ToolBtn onClick={() => setMdModalOpen(true)} title="粘贴整篇 Markdown 文档（左侧 MD 源码 + 右侧实时渲染）">
               <FileCode className="w-4 h-4" />
             </ToolBtn>
@@ -738,7 +738,7 @@ export const BlogAdmin: React.FC = () => {
                 }
               }}
               className={
-                'article-content min-h-[360px] rounded-xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] p-5 outline-none focus:border-emerald-500 ' +
+                'article-content min-h-[360px] rounded-xl border border-line bg-surface bg-ink/[0.03] p-5 outline-none focus:border-emerald-500 ' +
                 (editingView === 'preview' ? 'hidden ' : '')
               }
               data-placeholder="在此撰写正文，可插入图片、标题、列表…"
@@ -746,13 +746,13 @@ export const BlogAdmin: React.FC = () => {
 
             {editingView !== 'edit' && (
               <div
-                className="article-content min-h-[360px] rounded-xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] p-5 overflow-auto"
+                className="article-content min-h-[360px] rounded-xl border border-line bg-surface bg-ink/[0.03] p-5 overflow-auto"
                 dangerouslySetInnerHTML={{ __html: previewHtml }}
               />
             )}
           </div>
 
-          <p className="text-xs text-link/40 dark:text-white/40 mt-2">
+          <p className="text-xs text-ink-3 mt-2">
             提示：图片支持「上传」（需先配置 R2 存储桶）和「插入图片链接」两种方式。排版工具使用浏览器原生功能。预览区实时呈现读者看到的效果。
           </p>
         </div>

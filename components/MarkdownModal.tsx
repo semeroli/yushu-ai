@@ -76,17 +76,17 @@ export const MarkdownModal: React.FC<Props> = ({ open, initialHtml, onInsert, on
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-5xl h-[85vh] rounded-2xl bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 shadow-xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-5xl h-[85vh] rounded-xl bg-surface border border-line shadow-xl flex flex-col overflow-hidden">
         {/* 头部 */}
-        <div className="flex items-center gap-3 px-5 py-3 border-b border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03]">
+        <div className="flex items-center gap-3 px-5 py-3 border-b border-line bg-ink/[0.03]">
           <FileCode className="w-5 h-5 text-emerald-500" />
           <h3 className="text-base font-semibold">粘贴 Markdown 文档</h3>
-          <span className="text-xs text-link/40 dark:text-white/40">
+          <span className="text-xs text-ink-3">
             左侧写/粘贴 MD 源码，右侧实时渲染；完成后点「插入到正文」
           </span>
           <button
             onClick={onClose}
-            className="ml-auto p-2 rounded-lg text-link/50 dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="ml-auto p-2 rounded-lg text-ink-2 hover:bg-ink/5 transition-colors"
             aria-label="关闭"
           >
             <X className="w-4 h-4" />
@@ -96,8 +96,8 @@ export const MarkdownModal: React.FC<Props> = ({ open, initialHtml, onInsert, on
         {/* 双栏 */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden">
           {/* 左：MD 源码 */}
-          <div className="flex flex-col min-w-0 border-r border-black/10 dark:border-white/10">
-            <div className="px-3 py-2 text-xs text-link/50 dark:text-white/50 border-b border-black/10 dark:border-white/10 flex items-center gap-2">
+          <div className="flex flex-col min-w-0 border-r border-line">
+            <div className="px-3 py-2 text-xs text-ink-2 border-b border-line flex items-center gap-2">
               <Code className="w-3.5 h-3.5" /> Markdown 源码
             </div>
             <textarea
@@ -106,38 +106,38 @@ export const MarkdownModal: React.FC<Props> = ({ open, initialHtml, onInsert, on
               onChange={(e) => setMd(e.target.value)}
               placeholder={'在此粘贴 Markdown，例如：\n\n# 标题\n\n**加粗** 段落\n\n```\n代码块\n```\n\n| 表 | 头 |\n|---|---|\n| a | b |\n'}
               spellCheck={false}
-              className="flex-1 w-full resize-none outline-none bg-transparent p-4 font-mono text-sm leading-relaxed text-link dark:text-white/90 focus:ring-2 focus:ring-emerald-500/30"
+              className="flex-1 w-full resize-none outline-none bg-transparent p-4 font-mono text-sm leading-relaxed text-ink focus:ring-2 focus:ring-emerald-500/30"
             />
           </div>
           {/* 右：渲染预览 */}
           <div className="flex flex-col min-w-0 overflow-hidden">
-            <div className="px-3 py-2 text-xs text-link/50 dark:text-white/50 border-b border-black/10 dark:border-white/10 flex items-center gap-2">
+            <div className="px-3 py-2 text-xs text-ink-2 border-b border-line flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5" /> 渲染预览
             </div>
             <div
               className="article-content flex-1 overflow-auto p-5"
-              dangerouslySetInnerHTML={{ __html: previewHtml || '<p class="text-link/30 dark:text-white/30">粘贴 Markdown 后会实时渲染在这里…</p>' }}
+              dangerouslySetInnerHTML={{ __html: previewHtml || '<p class="text-ink-3 ">粘贴 Markdown 后会实时渲染在这里…</p>' }}
             />
           </div>
         </div>
 
         {/* 底部操作 */}
-        <div className="flex items-center gap-3 px-5 py-3 border-t border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03]">
-          <span className="text-xs text-link/50 dark:text-white/50">
+        <div className="flex items-center gap-3 px-5 py-3 border-t border-line bg-ink/[0.03]">
+          <span className="text-xs text-ink-2">
             {md.length === 0 ? '尚未输入内容' : `已输入 ${md.length} 字符`}
             {inserted && <span className="ml-2 text-emerald-600">已插入正文 ✓</span>}
           </span>
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-1.5 text-sm rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 transition-colors"
+              className="px-4 py-1.5 text-sm rounded-lg bg-ink/10 hover:bg-ink/10 transition-colors"
             >
               取消
             </button>
             <button
               onClick={handleInsert}
               disabled={busy || md.trim() === ''}
-              className="flex items-center gap-2 px-4 py-1.5 text-sm rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-500 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-1.5 text-sm rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
             >
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               插入到正文

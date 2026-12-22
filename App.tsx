@@ -9,17 +9,16 @@ import { BlogPost } from './components/BlogPost';
 import { BlogAdmin } from './components/BlogAdmin';
 import { LoginPage } from './components/LoginPage';
 import { Footer } from './components/Footer';
-import { PaymentModal } from './components/Modals';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ROUTE_EVENT, navigate, parsePath, upgradeLegacyHash } from './lib/router';
 
 type View = 'home' | 'login' | 'blog' | 'post' | 'admin';
 
 function AppContent() {
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [view, setView] = useState<View>('home');
   const [blogSlug, setBlogSlug] = useState<string | null>(null);
+  const { user, loading: authLoading } = useAuth();
 
   // 真路径路由：/blog 列表、/blog/<slug> 文章、/admin 后台、/app 应用首页。
   // 用真路径是为了让每篇文章有独立地址、服务端能注入标题（见 functions/blog/[[path]].ts）；
@@ -77,6 +76,14 @@ function AppContent() {
     };
   }, []);
 
+  // P1-3：/app 只给已登录用户。未登录不再把「首屏 + 功能宫格 + 锁住的对话框」整页摊开，
+  // 而是整页回到首页的登录场景（/#login）；落地页那边登录成功后会直接进 /app。
+  useEffect(() => {
+    if (view === 'home' && !authLoading && !user) {
+      window.location.replace('/#login');
+    }
+  }, [view, authLoading, user]);
+
   // 站内链接一律走 SPA 跳转：既保留“不刷新”的手感，
   // 又让 <a href="/blog/xxx"> 保持是真链接（右键复制链接、爬虫发现都还在）
   useEffect(() => {
@@ -121,53 +128,27 @@ function AppContent() {
     window.location.assign('/#login');
   };
 
-  const partners = [
-    { name: '智慧树教育', url: 'https://www.smartedu.cn/' },
-    { name: '国家教育平台', url: 'https://jc.pep.com.cn/' },
-    { name: '基础教育资源平台', url: 'https://basic.smartedu.cn/' },
-    { name: '北京师范大学', url: 'http://www.bnu.edu.cn/' },
-    { name: '教育资源网', url: 'https://www.cnki.net/' },
-  ];
-
   // 独立全屏登录页（2026-12-21）：不套站点导航、页脚与弹窗
   if (view === 'login') {
     return <LoginPage />;
   }
 
+  // 未登录访问 /app：等登录态判定完就整页跳到 /#login，期间只留纸色底，不显示任何功能
+  const homeGate = view === 'home' && (authLoading || !user);
+
   return (
-    <div className="min-h-screen bg-paper dark:bg-[#050505] text-link dark:text-white transition-colors duration-300 selection:bg-emerald-500/30">
+    <div className="min-h-screen bg-paper text-ink transition-colors duration-300 selection:bg-emerald-500/25">
       <Navbar onAuthClick={goLogin} onHome={goHome} />
 
       <main>
-        {view === 'home' && (
+        {view === 'home' && !homeGate && (
           <>
             <Hero onStartClick={goLogin} onLearnMore={() => navigate('/blog')} />
-
-            <section className="py-12 border-y border-black/5 dark:border-white/5 bg-black/[0.01] dark:bg-white/[0.01]">
-              <div className="max-w-7xl mx-auto px-6">
-                <p className="text-center text-xs uppercase tracking-[0.2em] text-black/20 dark:text-white/20 font-bold mb-10">教学常用资源平台（外部链接，非合作或背书声明）</p>
-                <div className="flex flex-wrap justify-center items-center gap-12 md:gap-20">
-                  {partners.map((partner) => (
-                    <a
-                      key={partner.name}
-                      href={partner.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xl font-bold tracking-tight opacity-30 grayscale contrast-125 hover:opacity-100 hover:grayscale-0 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-300 cursor-pointer"
-                      title={`访问 ${partner.name} 官网`}
-                    >
-                      {partner.name}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </section>
-
             <FeatureGrid />
-
             <AIPortal onRequireAuth={goLogin} />
           </>
         )}
+        {homeGate && <div className="min-h-screen" aria-hidden="true" />}
 
         {view === 'blog' && <Blog />}
         {view === 'post' && <BlogPost slug={blogSlug} />}
@@ -179,9 +160,7 @@ function AppContent() {
         )}
       </main>
 
-      <Footer />
-
-      <PaymentModal isOpen={isPaymentOpen} onClose={() => setIsPaymentOpen(false)} />
+      {!homeGate && <Footer />}
     </div>
   );
 }

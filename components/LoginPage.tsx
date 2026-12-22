@@ -236,6 +236,8 @@ export const LoginPage: React.FC = () => {
       <img
         className="lg-bg"
         src="/login/jinan-bg.jpg"
+        width={2048}
+        height={1152}
         alt=""
         aria-hidden="true"
         fetchPriority="high"
@@ -291,8 +293,9 @@ export const LoginPage: React.FC = () => {
         <div className="lg-seal" aria-hidden="true">语</div>
         {/* key={mode}：切换登录/注册时重放一遍入场编排（输入值在 state 里，不会丢） */}
         <div className="lg-swap" key={mode}>
-          <h1 className="lg-title">{mode === 'login' ? '欢迎登录' : '欢迎注册'}</h1>
-          <p className="lg-sub">语枢 AI · 让每一堂语文课充满智慧</p>
+          {/* 卡片标题是表单标题，页面 h1 留给价值主张（读屏与搜索引擎都只认一个 h1） */}
+          <p className="lg-title">{mode === 'login' ? '欢迎登录' : '欢迎注册'}</p>
+          <h1 className="lg-sub">语枢 AI · 让每一堂语文课充满智慧</h1>
 
           <div className="lg-rule" aria-hidden="true">
             <i />

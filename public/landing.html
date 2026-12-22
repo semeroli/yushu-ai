@@ -13,83 +13,27 @@
 <meta property="og:title" content="语枢 AI · 让每一堂语文课充满智慧" />
 <meta property="og:description" content="语枢 AI 是面向语文教师的 AI 教学助手，提供古诗文鉴赏、教案生成、作文批改与阅读理解四大能力。" />
 <meta property="og:url" content="https://aiyushu.de5.net/" />
-<meta property="og:image" content="https://aiyushu.de5.net/favicon.svg" />
+<meta property="og:image" content="https://aiyushu.de5.net/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="语枢 AI · 让每一堂语文课充满智慧" />
+<meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="语枢 AI · 让每一堂语文课充满智慧" />
 <meta name="twitter:description" content="面向语文教师的 AI 教学助手：古诗文鉴赏、教案生成、作文批改、阅读理解。" />
+<meta name="twitter:image" content="https://aiyushu.de5.net/og-cover.png" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/login/login.css?v=20261221c" />
+<!-- 全站设计令牌（颜色/字体）：唯一色值来源，SPA 构建也读同一份 -->
+<link rel="stylesheet" href="/tokens.css?v=20261223a" />
+<link rel="stylesheet" href="/login/login.css?v=20261223a" />
+<!-- 首屏背景图是 LCP 候选：提前以高优先级拉取 -->
+<link rel="preload" as="image" href="/login/jinan-bg.jpg" fetchpriority="high" />
 <style>
 /* ============================================================
-   语枢 AI 落地页 · 设计令牌
-   东方文墨 × 现代科技 —— 宣纸/墨 + 青碧/朱砂
+   语枢 AI 落地页 · 布局与组件样式
+   颜色 / 字体令牌在 /tokens.css（宣纸/墨 + 青碧/朱砂），这里不重复定义
    ============================================================ */
-:root,
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg:          oklch(0.975 0.012 85);
-  --bg-2:        oklch(0.945 0.014 85);
-  --surface:     oklch(0.995 0.006 85);
-  --ink:         oklch(0.24 0.020 255);
-  --ink-2:       oklch(0.46 0.015 255);
-  --ink-3:       oklch(0.63 0.012 255);
-  --line:        oklch(0.87 0.010 85);
-  --line-strong: oklch(0.76 0.014 85);
-  --accent:      oklch(0.55 0.105 168);
-  --accent-ink:  oklch(0.42 0.120 168);
-  --seal:        oklch(0.57 0.160 28);
-  --wash:        oklch(0.55 0.105 168 / 0.09);
-  --shadow:      0 22px 60px -32px oklch(0.30 0.02 255 / 0.28);
-  --grid:        oklch(0.40 0.02 255 / 0.055);
-  --grain-op:    0.035;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg:          oklch(0.155 0.014 255);
-  --bg-2:        oklch(0.195 0.016 255);
-  --surface:     oklch(0.225 0.017 255);
-  --ink:         oklch(0.94 0.012 85);
-  --ink-2:       oklch(0.78 0.014 85);
-  --ink-3:       oklch(0.62 0.014 85);
-  --line:        oklch(0.31 0.014 255);
-  --line-strong: oklch(0.42 0.016 255);
-  --accent:      oklch(0.74 0.110 168);
-  --accent-ink:  oklch(0.82 0.100 168);
-  --seal:        oklch(0.70 0.140 32);
-  --wash:        oklch(0.74 0.110 168 / 0.12);
-  --shadow:      0 26px 70px -32px oklch(0 0 0 / 0.75);
-  --grid:        oklch(0.90 0.02 85 / 0.045);
-  --grain-op:    0.05;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    color-scheme: dark;
-    --bg:          oklch(0.155 0.014 255);
-    --bg-2:        oklch(0.195 0.016 255);
-    --surface:     oklch(0.225 0.017 255);
-    --ink:         oklch(0.94 0.012 85);
-    --ink-2:       oklch(0.78 0.014 85);
-    --ink-3:       oklch(0.62 0.014 85);
-    --line:        oklch(0.31 0.014 255);
-    --line-strong: oklch(0.42 0.016 255);
-    --accent:      oklch(0.74 0.110 168);
-    --accent-ink:  oklch(0.82 0.100 168);
-    --seal:        oklch(0.70 0.140 32);
-    --wash:        oklch(0.74 0.110 168 / 0.12);
-    --shadow:      0 26px 70px -32px oklch(0 0 0 / 0.75);
-    --grid:        oklch(0.90 0.02 85 / 0.045);
-    --grain-op:    0.05;
-  }
-}
-
 :root {
-  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: 'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
   --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px; --sp-24: 96px;
 }
@@ -143,7 +87,7 @@ button { font: inherit; cursor: pointer; }
   box-shadow: inset 0 0 0 2px oklch(0.99 0 0 / 0.28);
 }
 .brand-name { font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; letter-spacing: 0.04em; }
-.brand-name small { display: block; font-family: var(--font-body); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.24em; color: var(--ink-3); }
+.brand-name small { display: block; font-family: var(--font-body); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; color: var(--ink-3); }
 .nav-links { display: flex; gap: var(--sp-8); margin-left: auto; }
 .nav-links a {
   font-size: 0.9rem; font-weight: 600; color: var(--ink-2);
@@ -185,7 +129,7 @@ button { font: inherit; cursor: pointer; }
 .btn-primary:hover { transform: translateY(-2px); background: oklch(0.62 0.16 28); }
 .btn-ghost { border: 1px solid var(--line-strong); color: var(--ink); background: transparent; }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent-ink); transform: translateY(-2px); }
-.btn-sm { min-height: 40px; padding: 0 16px; font-size: 0.85rem; }
+.btn-sm { min-height: 44px; padding: 0 18px; font-size: 0.88rem; }
 
 /* ============ Hero ============ */
 .hero {
@@ -298,7 +242,7 @@ button { font: inherit; cursor: pointer; }
 .f-num { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--line-strong); line-height: 1; transition: color 260ms var(--ease-out-expo), transform 320ms var(--ease-out-expo); }
 .feature-row:hover .f-num { color: var(--seal); transform: translateY(-4px); }
 .f-title { font-family: var(--font-display); font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 700; margin: 0; line-height: 1.4; }
-.f-title small { display: block; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.14em; color: var(--ink-3); margin-top: 8px; text-transform: uppercase; }
+.f-title small { display: block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; color: var(--ink-3); margin-top: 8px; text-transform: uppercase; }
 .f-desc { color: var(--ink-2); margin: 0; line-height: 1.9; max-width: 48ch; }
 
 /* ============ 工作流 ============ */
@@ -415,14 +359,14 @@ button { font: inherit; cursor: pointer; }
   transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 14px; border-radius: 999px;
-  font-size: 12px; letter-spacing: .18em; text-decoration: none;
-  color: rgba(24,52,41,.78);
-  background: rgba(252,249,240,.46);
+  font-size: 13px; letter-spacing: .14em; text-decoration: none;
+  color: #14362a;
+  background: rgba(252,249,240,.72);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   transition: color .2s ease, background-color .2s ease;
   z-index: 2;
 }
-.lg-cue:hover{ color: #047857; background: rgba(255,253,246,.72); }
+.lg-cue:hover{ color: #06483a; background: rgba(255,253,246,.92); }
 .lg-cue span{ display: inline-block; font-size: 14px; animation: lg-cue-bob 1.8s ease-in-out infinite; }
 @keyframes lg-cue-bob{ 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 @media (max-width: 900px){
@@ -520,8 +464,8 @@ button { font: inherit; cursor: pointer; }
       <div class="lg-spot" aria-hidden="true"></div>
       <div class="lg-seal" aria-hidden="true">语</div>
       <div class="lg-swap" id="lg-swap">
-        <h1 class="lg-title" id="login-title">欢迎登录</h1>
-        <p class="lg-sub">语枢 AI · 让每一堂语文课充满智慧</p>
+        <p class="lg-title" id="login-title">欢迎登录</p>
+        <h1 class="lg-sub">语枢 AI · 让每一堂语文课充满智慧</h1>
 
         <div class="lg-rule" aria-hidden="true"><i></i><b></b><i></i></div>
 
@@ -687,13 +631,13 @@ button { font: inherit; cursor: pointer; }
   'use strict';
 
   /* ---------- 主题轮换：单击循环 跟随系统 → 浅色 → 暗黑 ---------- */
-  var KEY = 'yushu-landing-theme';
+  var KEY = 'yushu-theme';
   var root = document.documentElement;
   var ORDER = ['system', 'light', 'dark'];
   var LABEL = { system: '跟随系统', light: '浅色', dark: '暗黑' };
   var themeBtn = document.querySelector('.theme-btn');
   var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  try { saved = localStorage.getItem(KEY) || localStorage.getItem('yushu-landing-theme') || localStorage.getItem('theme'); } catch (e) {}
   if (ORDER.indexOf(saved) === -1) saved = 'system';
 
   function applyTheme(mode, animate) {

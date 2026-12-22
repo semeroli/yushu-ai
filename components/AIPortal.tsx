@@ -109,7 +109,7 @@ const RadarChart: React.FC<{ scores: EssayScores; languageScore: number; insight
   const axisLabels = labels.map((label, i) => {
     const angle = (360 / labels.length) * i;
     const pos = polarToXY(angle, r + 22);
-    return { label, x: pos.x, y: pos.y, anchor: Math.abs(pos.x - cx) < 10 ? 'middle' : pos.x < cx ? 'end' : 'start' };
+    return { label, x: pos.x, y: pos.y, anchor: (Math.abs(pos.x - cx) < 10 ? 'middle' : pos.x < cx ? 'end' : 'start') as 'middle' | 'end' | 'start' };
   });
 
   const color = scores.total >= 80 ? '#10b981' : scores.total >= 60 ? '#f59e0b' : '#ef4444';
@@ -123,12 +123,12 @@ const RadarChart: React.FC<{ scores: EssayScores; languageScore: number; insight
         {/* 网格背景 */}
         {Array.from({ length: levels }, (_, i) => i + 1).map(level => (
           <polygon key={level} points={gridPoints(level)} fill="none" stroke="currentColor"
-            className="text-black/5 dark:text-white/10" strokeWidth="1" />
+            className="text-ink-3" strokeWidth="1" />
         ))}
         {/* 轴线 */}
         {axisLines.map((line, i) => (
           <line key={i} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2}
-            stroke="currentColor" className="text-black/10 dark:text-white/10" strokeWidth="1" />
+            stroke="currentColor" className="text-ink-3" strokeWidth="1" />
         ))}
         {/* 数据区域 */}
         <polygon points={dataPoints} fill={color} fillOpacity="0.15" stroke={color}
@@ -143,7 +143,7 @@ const RadarChart: React.FC<{ scores: EssayScores; languageScore: number; insight
           const frac = [30, 30, 20, 20][i];
           return (
             <text key={i} x={item.x} y={item.y} textAnchor={item.anchor} dominantBaseline="middle"
-              fontSize="10" fill="currentColor" className="text-link dark:text-white/60">
+              fontSize="10" fill="currentColor" className="text-ink">
               {item.label}
               <tspan x={item.x} dy="12" textAnchor={item.anchor} fontSize="9" fontWeight="bold" fill={color}>
                 {Math.round(v * frac)}/{frac}
@@ -154,7 +154,7 @@ const RadarChart: React.FC<{ scores: EssayScores; languageScore: number; insight
       </svg>
       <div className="text-center">
         <span className="text-2xl font-black" style={{ color }}>{scores.total}</span>
-        <span className="text-sm text-link/40 dark:text-white/40">/100分</span>
+        <span className="text-sm text-ink-3">/100分</span>
       </div>
     </div>
   );
@@ -241,7 +241,7 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
   const convertHeic = async (file: File): Promise<File> => {
     const heic2any = (await import('heic2any')).default;
     const blob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
-    return new File([blob], file.name.replace(/\.heic$/i, '.jpg'), { type: 'image/jpeg' });
+    return new File([blob as Blob], file.name.replace(/\.heic$/i, '.jpg'), { type: 'image/jpeg' });
   };
 
   // 压缩图片
@@ -451,17 +451,17 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
       <div className="max-w-5xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-6">
           <div className="text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-4 border border-emerald-500/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] md:text-xs font-bold uppercase tracking-wider mb-4 border border-emerald-600/25">
               Intelligent Workspace
             </div>
-            <h2 className="text-2xl md:text-5xl font-bold">语枢 <span className="text-emerald-500">AI助手</span></h2>
+            <h2 className="text-2xl md:text-5xl font-black serif-zh">语枢 <span className="text-emerald-600 dark:text-emerald-300">AI 助手</span></h2>
           </div>
           <div className="flex flex-col items-end gap-2">
             {/* 年级选择器 */}
             <div className="relative" ref={gradeMenuRef}>
               <button
                 onClick={() => setShowGradeMenu(!showGradeMenu)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-black/10 dark:border-white/20 bg-black/5 dark:bg-white/5 text-sm font-medium hover:bg-black/10 dark:hover:bg-white/10 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-line-strong bg-ink/5 text-sm font-medium hover:bg-ink/10 transition-all"
               >
                 <BarChart3 className="w-4 h-4 text-emerald-500" />
                 <span>{GRADES.find(g => g.value === selectedGrade)?.label}</span>
@@ -473,13 +473,13 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    className="absolute right-0 top-full mt-2 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/20 rounded-xl shadow-lg overflow-hidden z-50 min-w-[120px]"
+                    className="absolute right-0 top-full mt-2 bg-surface border border-line-strong rounded-xl shadow-lg overflow-hidden z-50 min-w-[120px]"
                   >
                     {GRADES.map(g => (
                       <button
                         key={g.value}
                         onClick={() => { setSelectedGrade(g.value); setShowGradeMenu(false); setEssayScores(null); }}
-                        className={`w-full px-4 py-2.5 text-left text-sm hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors ${selectedGrade === g.value ? 'text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-900/10' : 'text-link dark:text-white/80'}`}
+                        className={`w-full px-4 py-2.5 text-left text-sm hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors ${selectedGrade === g.value ? 'text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-900/10' : 'text-ink '}`}
                       >
                         {g.label}
                       </button>
@@ -490,7 +490,7 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
             </div>
             <button
               onClick={toggleExpertMode}
-              className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-xs md:text-sm font-bold w-full md:w-auto ${isExpertMode ? 'bg-purple-600/20 border-purple-500 text-purple-600 dark:text-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)]' : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-link/40 dark:text-white/40 hover:text-link dark:hover:text-white'}`}
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-xs md:text-sm font-bold w-full md:w-auto ${isExpertMode ? 'bg-purple-600/20 border-purple-500 text-purple-600 dark:text-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)]' : 'bg-ink/5 border-line text-ink-3 hover:text-ink '}`}
             >
               {isExpertMode ? <ShieldCheck className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
               <span>{isExpertMode ? '专家模式已开启' : '切换专家模式'}</span>
@@ -503,7 +503,7 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
             <button
               key={tool.id}
               onClick={() => setActiveTool(tool.id as ToolType)}
-              className={`flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-xl border transition-all shrink-0 ${activeTool === tool.id ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-600/20' : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-link/60 dark:text-white/60 hover:bg-black/10 dark:hover:bg-white/10'}`}
+              className={`flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-xl border transition-all shrink-0 ${activeTool === tool.id ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-600/20' : 'bg-ink/5 border-line text-ink-2 hover:bg-ink/10'}`}
             >
               <span className={activeTool === tool.id ? 'text-white' : tool.color}>{tool.icon}</span>
               <span className="text-[12px] md:text-sm font-medium">{tool.label}</span>
@@ -511,29 +511,29 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
           ))}
         </div>
 
-        <div className="glass dark:glass rounded-[1.5rem] md:rounded-[2rem] overflow-hidden border border-black/10 dark:border-white/10 shadow-2xl flex flex-col h-[70vh] md:h-[650px] relative bg-white/40 dark:bg-black/20">
+        <div className="bg-surface rounded-2xl overflow-hidden border border-line shadow-xl flex flex-col h-[70vh] md:h-[650px] relative">
           {locked && (
-            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-white/85 dark:bg-black/55 backdrop-blur-sm rounded-[1.5rem] md:rounded-[2rem]">
-              <Lock className="w-10 h-10 text-emerald-500" />
-              <p className="text-sm text-link dark:text-white/80">登录后即可使用语枢AI助手</p>
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-paper/90 backdrop-blur-sm rounded-2xl">
+              <Lock className="w-10 h-10 text-emerald-600" aria-hidden="true" />
+              <p className="text-sm font-medium text-ink">登录后即可使用语枢AI助手</p>
               <button
                 onClick={onRequireAuth}
-                className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-500 transition-all"
+                className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-700 transition-all"
               >
                 登录 / 注册
               </button>
             </div>
           )}
-          <div className="p-3 md:p-4 border-b border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5 flex items-center justify-between">
+          <div className="p-3 md:p-4 border-b border-line bg-ink/5 flex items-center justify-between">
             <div className="flex items-center gap-2 md:gap-3">
               <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-colors ${isExpertMode ? 'bg-purple-600' : 'bg-emerald-600'}`}>
                 {isExpertMode ? <Zap className="w-3 h-3 md:w-4 md:h-4 text-white" /> : <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-white" />}
               </div>
               <div className="flex flex-col">
-                <span className="font-semibold text-xs md:text-sm text-link dark:text-white">
-                  语枢助手 {isExpertMode && <span className="text-[8px] md:text-[10px] bg-purple-500/20 text-purple-400 px-1 py-0.5 rounded ml-1 font-bold tracking-tighter">EXPERT</span>}
+                <span className="font-semibold text-xs md:text-sm text-ink">
+                  语枢助手 {isExpertMode && <span className="text-[11px] bg-purple-500/20 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded ml-1 font-bold tracking-tight">EXPERT</span>}
                 </span>
-                <span className="text-[8px] md:text-[10px] text-link/40 dark:text-white/40">
+                <span className="text-[11px] md:text-xs text-ink-3">
                   {TOOLS.find(t => t.id === activeTool)?.label || '通用助手'}
                   {activeTool === 'essay' && ` · ${GRADES.find(g => g.value === selectedGrade)?.label}水平`}
                 </span>
@@ -541,17 +541,19 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
             </div>
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={handleClearHistory}
-                className="text-[10px] text-link/30 dark:text-white/30 hover:text-red-400 px-2 py-1 flex items-center gap-1"
+                aria-label="清空对话"
+                className="text-xs text-ink-3 hover:text-red-600 dark:hover:text-red-400 px-2.5 py-2 flex items-center gap-1 rounded-lg hover:bg-ink/5 transition-colors"
                 title="清空对话"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 清空
               </button>
             </div>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scroll-smooth bg-black/5 dark:bg-black/20">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scroll-smooth bg-paper-2">
             <AnimatePresence>
               {messages.map((msg, i) => (
                 <MotionDiv
@@ -560,30 +562,33 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
                   animate={{ opacity: 1, y: 0 }}
                   className={`flex gap-3 md:gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
                 >
-                  <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 mt-1 ${msg.role === 'user' ? 'bg-emerald-700' : 'bg-black/10 dark:bg-white/10'}`}>
-                    {msg.role === 'user' ? <User className="w-3 h-3 md:w-4 md:h-4 text-white" /> : <Bot className="w-3 h-3 md:w-4 md:h-4 text-link dark:text-white" />}
+                  <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 mt-1 ${msg.role === 'user' ? 'bg-emerald-700' : 'bg-ink/10'}`}>
+                    {msg.role === 'user' ? <User className="w-3 h-3 md:w-4 md:h-4 text-white" /> : <Bot className="w-3 h-3 md:w-4 md:h-4 text-ink" />}
                   </div>
                   <div className={`flex flex-col gap-2 ${msg.role === 'user' ? 'items-end' : 'items-start'} max-w-[85%] md:max-w-[80%]`}>
                     {msg.images && msg.images.length > 0 && (
                       <div className="flex flex-wrap gap-2 mb-1 justify-end">
                         {msg.images.map((img, idx) => (
-                          <div key={idx} className="rounded-xl overflow-hidden border border-black/10 dark:border-white/10 max-w-[150px] shadow-sm">
+                          <div key={idx} className="rounded-xl overflow-hidden border border-line max-w-[150px] shadow-sm">
                             <img src={img} alt={`Upload ${idx}`} className="w-full h-auto" />
                           </div>
                         ))}
                       </div>
                     )}
-                    <div className={`p-4 md:p-5 rounded-2xl text-xs md:text-sm leading-relaxed relative group ${msg.role === 'user' ? 'bg-emerald-700 text-white rounded-tr-none shadow-lg shadow-emerald-900/10' : 'bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10 text-link dark:text-white/90 prose prose-invert max-w-none rounded-tl-none shadow-sm'}`}>
+                    <div className={`p-4 md:p-5 rounded-xl text-xs md:text-sm leading-relaxed relative group ${msg.role === 'user' ? 'bg-emerald-700 text-white rounded-tr-none shadow-lg shadow-emerald-900/10' : 'bg-surface border border-line text-ink max-w-none rounded-tl-none shadow-sm'}`}>
                       <div className="whitespace-pre-wrap font-sans">
                         {msg.role === 'assistant' ? cleanMarkdown(msg.content) : msg.content}
                         {msg.streaming && <span className="inline-block w-0.5 h-4 ml-0.5 bg-emerald-500 align-middle animate-pulse" />}
                       </div>
                       {msg.role === 'assistant' && i > 0 && (
                         <button
+                          type="button"
                           onClick={() => handleCopy(cleanMarkdown(msg.content))}
-                          className="absolute top-2 right-2 p-1.5 bg-black/5 dark:bg-black/40 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          aria-label="复制这条回答"
+                          title="复制"
+                          className="absolute top-2 right-2 p-2 bg-ink/5 rounded-lg opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                         >
-                          {copied ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3 text-link/40 dark:text-white/40" />}
+                          {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5 text-ink-3" aria-hidden="true" />}
                         </button>
                       )}
                     </div>
@@ -592,7 +597,7 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
               ))}
               {essayScores && (
                 <MotionDiv initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex justify-start">
-                  <div className="bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-2xl p-4 shadow-sm">
+                  <div className="bg-surface border border-line rounded-xl p-4 shadow-sm">
                     <RadarChart scores={essayScores} languageScore={essayScores.language} insightScore={essayScores.insight} structureScore={essayScores.structure} materialScore={essayScores.material} />
                   </div>
                 </MotionDiv>
@@ -600,7 +605,7 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
             </AnimatePresence>
           </div>
 
-          <div className="p-4 md:p-6 border-t border-black/5 dark:border-white/5 bg-white/30 dark:bg-white/[0.03]">
+          <div className="p-4 md:p-6 border-t border-line bg-paper-2">
             <AnimatePresence>
               {selectedImages.length > 0 && (
                 <MotionDiv
@@ -615,18 +620,20 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
                         <img src={img} alt={`Preview ${index}`} className="w-full h-full object-cover" />
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
+                            type="button"
                             onClick={() => setSelectedImages(prev => prev.filter((_, i) => i !== index))}
-                            className="p-1 rounded-full bg-red-500/80 text-white hover:bg-red-500"
+                            aria-label="移除这张图片"
+                            className="p-1.5 rounded-full bg-red-600 text-white hover:bg-red-700"
                           >
-                            <XCircle className="w-4 h-4" />
+                            <XCircle className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
                     </div>
                   ))}
                   {isCompressing && (
-                    <span className="text-[10px] md:text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" /> 压缩中...
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> 压缩中...
                     </span>
                   )}
                 </MotionDiv>
@@ -634,7 +641,7 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
             </AnimatePresence>
 
             <div className="flex flex-col gap-3">
-              <div className="relative flex items-end gap-2 bg-white/50 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl md:rounded-2xl p-2 md:p-3 focus-within:border-emerald-500/50 focus-within:ring-1 focus-within:ring-emerald-500/20 transition-all shadow-inner">
+              <div className="relative flex items-end gap-2 bg-surface border border-line rounded-xl p-2 md:p-3 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/25 transition-all shadow-inner">
                 <input
                   type="file" accept="image/*" multiple ref={fileInputRef}
                   onChange={handleFileSelect} className="hidden" />
@@ -642,43 +649,50 @@ export const AIPortal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAu
                   type="file" accept="image/*" capture="environment" ref={cameraInputRef}
                   onChange={handleFileSelect} className="hidden" />
                 <button
+                  type="button"
                   onClick={() => cameraInputRef.current?.click()}
-                  className="p-2 rounded-lg transition-colors shrink-0 mb-0.5 text-link/40 dark:text-white/40 hover:text-link dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10"
+                  aria-label="拍照上传"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-lg transition-colors shrink-0 text-ink-3 hover:text-ink hover:bg-ink/5"
                   title="拍照上传"
                 >
-                  <Camera className="w-5 h-5" />
+                  <Camera className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className={`p-2 rounded-lg transition-colors shrink-0 mb-0.5 ${selectedImages.length > 0 ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10' : 'text-link/40 dark:text-white/40 hover:text-link dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10'}`}
-                  title="上传图片 (最多5张)"
+                  aria-label="上传图片（最多 5 张）"
+                  className={`inline-flex items-center justify-center w-10 h-10 rounded-lg transition-colors shrink-0 ${selectedImages.length > 0 ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' : 'text-ink-3 hover:text-ink hover:bg-ink/5'}`}
+                  title="上传图片（最多 5 张）"
                 >
-                  <ImageIcon className="w-5 h-5" />
+                  <ImageIcon className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <textarea
                   value={input}
                   onChange={e => setInput(e.target.value)}
                   disabled={locked}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
+                  aria-label={`输入${TOOLS.find(t => t.id === activeTool)?.label || '通用'}相关内容`}
                   placeholder={`输入${TOOLS.find(t => t.id === activeTool)?.label || '通用'}相关内容...`}
-                  className="flex-1 bg-transparent outline-none text-sm resize-none max-h-32 text-link dark:text-white placeholder:text-link/30 dark:placeholder:text-white/30"
+                  className="flex-1 bg-transparent outline-none text-base md:text-sm resize-none max-h-32 py-2 text-ink placeholder:text-ink-3"
                   rows={1}
                 />
                 <button
+                  type="button"
                   onClick={() => handleSend()}
                   disabled={isLoading || isCompressing || locked || (!input.trim() && !selectedImages.length)}
-                  className="p-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all disabled:opacity-30 disabled:hover:bg-emerald-600 shrink-0 shadow-md shadow-emerald-600/20 mb-0.5"
+                  aria-label={isCompressing || isLoading ? '正在生成' : selectedImages.length > 0 ? '分析图片' : '发送'}
+                  className="inline-flex items-center justify-center min-w-[44px] h-[44px] px-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all disabled:opacity-40 disabled:hover:bg-emerald-600 shrink-0 shadow-md shadow-emerald-600/20"
                 >
                   {isCompressing || isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   ) : selectedImages.length > 0 ? (
                     <span className="text-sm font-medium px-2">分析图片</span>
                   ) : (
-                    <Send className="w-4 h-4" />
+                    <Send className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
               </div>
-              <p className="text-center text-[10px] text-link/20 dark:text-white/20 px-2">
+              <p className="text-center text-[11px] text-ink-3 px-2">
                 AI 生成内容仅供参考，请结合实际情况进行判断和修改
               </p>
             </div>

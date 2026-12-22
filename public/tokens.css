@@ -1,0 +1,158 @@
+/* ============================================================
+   语枢 AI · 设计令牌（全站唯一色值来源）
+   宣纸 / 墨 / 青碧 / 朱砂 —— 落地页、登录页、React 应用共用这一份。
+   由 /tokens.css 提供给静态页；SPA 构建（Tailwind）直接读这里的 --*-rgb 变量。
+   改色只改这一处。
+   ============================================================ */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* 背景 / 纸面 */
+  --bg-rgb:          250 246 238;
+  --bg-2-rgb:        241 236 227;
+  --surface-rgb:     255 253 249;
+
+  /* 墨色文字：ink 正文 / ink-2 说明 / ink-3 辅助信息
+     light 实测对比度（对 bg / bg-2 / surface）：
+       ink   16.5 / 15.2 / 17.6
+       ink-2  8.0 /  7.3 /  8.5
+       ink-3  5.4 /  4.9 /  5.7   ← 辅助文字也过 WCAG AA 4.5:1 */
+  --ink-rgb:         25 32 41;
+  --ink-2-rgb:       68 75 83;
+  --ink-3-rgb:       95 102 110;
+
+  /* 描边 */
+  --line-rgb:        217 212 202;
+  --line-strong-rgb: 184 178 165;
+
+  /* 青碧（品牌主色）：accent 用于装饰线/图标，accent-ink 用于深色文字 */
+  --accent-rgb:      23 143 114;
+  --accent-ink-rgb:  0 96 64;
+  /* 朱砂（印章 / 主要行动点） */
+  --seal-rgb:        196 72 62;
+
+  /* 品牌绿（Tailwind emerald 色阶在 tailwind.config.js 里指向这组值） */
+  --brand-50-rgb:    238 249 244;
+  --brand-100-rgb:   213 241 229;
+  --brand-200-rgb:   171 227 206;
+  --brand-300-rgb:   119 209 178;
+  --brand-400-rgb:   63 189 152;
+  --brand-500-rgb:   20 148 118;
+  --brand-600-rgb:   11 113 84;   /* 白字压在上面 5.99:1 */
+  --brand-700-rgb:   9 95 71;
+  --brand-800-rgb:   9 84 66;
+  --brand-900-rgb:   10 71 56;
+  --brand-950-rgb:   5 46 38;
+
+  --wash:   rgb(var(--accent-rgb) / 0.09);
+  --shadow: 0 22px 60px -32px rgb(30 20 20 / 0.28);
+  --grid:   rgb(60 70 80 / 0.055);
+  --grain-op: 0.035;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-rgb:          12 17 24;
+  --bg-2-rgb:        20 26 34;
+  --surface-rgb:     25 33 43;
+
+  /* dark 实测对比度（对 bg / bg-2 / surface）：
+       ink   15.9 / 14.2 / 13.6
+       ink-2 10.7 /  9.8 /  9.1
+       ink-3  6.1 /  5.6 /  5.2 */
+  --ink-rgb:         239 235 226;
+  --ink-2-rgb:       198 194 185;
+  --ink-3-rgb:       150 146 138;
+
+  --line-rgb:        44 51 60;
+  --line-strong-rgb: 65 74 85;
+
+  --accent-rgb:      91 193 157;
+  --accent-ink-rgb:  127 217 184;
+  --seal-rgb:        232 122 101;
+
+  --brand-50-rgb:    7 40 32;
+  --brand-100-rgb:   9 52 41;
+  --brand-200-rgb:   171 227 206;
+  --brand-300-rgb:   119 209 178;
+  --brand-400-rgb:   63 189 152;
+  --brand-500-rgb:   32 163 130;
+  --brand-600-rgb:   15 122 90;
+  --brand-700-rgb:   11 105 77;
+  --brand-800-rgb:   9 95 71;
+  --brand-900-rgb:   9 84 66;
+  --brand-950-rgb:   5 46 38;
+
+  --wash:   rgb(var(--accent-rgb) / 0.12);
+  --shadow: 0 26px 70px -32px rgb(0 0 0 / 0.75);
+  --grid:   rgb(230 225 210 / 0.045);
+  --grain-op: 0.05;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+
+    --bg-rgb:          12 17 24;
+    --bg-2-rgb:        20 26 34;
+    --surface-rgb:     25 33 43;
+    --ink-rgb:         239 235 226;
+    --ink-2-rgb:       198 194 185;
+    --ink-3-rgb:       150 146 138;
+    --line-rgb:        44 51 60;
+    --line-strong-rgb: 65 74 85;
+    --accent-rgb:      91 193 157;
+    --accent-ink-rgb:  127 217 184;
+    --seal-rgb:        232 122 101;
+
+    --brand-50-rgb:    7 40 32;
+    --brand-100-rgb:   9 52 41;
+    --brand-200-rgb:   171 227 206;
+    --brand-300-rgb:   119 209 178;
+    --brand-400-rgb:   63 189 152;
+    --brand-500-rgb:   32 163 130;
+    --brand-600-rgb:   15 122 90;
+    --brand-700-rgb:   11 105 77;
+    --brand-800-rgb:   9 95 71;
+    --brand-900-rgb:   9 84 66;
+    --brand-950-rgb:   5 46 38;
+
+    --wash:   rgb(var(--accent-rgb) / 0.12);
+    --shadow: 0 26px 70px -32px rgb(0 0 0 / 0.75);
+    --grid:   rgb(230 225 210 / 0.045);
+    --grain-op: 0.05;
+  }
+}
+
+/* 纯 CSS 变量别名（给静态落地页/合规页直接写 var(--ink) 用） */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"],
+:root[data-theme="system"] {
+  --bg:          rgb(var(--bg-rgb));
+  --bg-2:        rgb(var(--bg-2-rgb));
+  --surface:     rgb(var(--surface-rgb));
+  --ink:         rgb(var(--ink-rgb));
+  --ink-2:       rgb(var(--ink-2-rgb));
+  --ink-3:       rgb(var(--ink-3-rgb));
+  --line:        rgb(var(--line-rgb));
+  --line-strong: rgb(var(--line-strong-rgb));
+  --accent:      rgb(var(--accent-rgb));
+  --accent-ink:  rgb(var(--accent-ink-rgb));
+  --seal:        rgb(var(--seal-rgb));
+
+  /* 字体：不请求任何在线字体（Google Fonts 国内不稳且拖慢首屏）。
+     思源/Noto 若本机装了就用，否则落到系统宋体/楷体。 */
+  --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC', 'STZhongsong', '华文中宋', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-kai: 'STKaiti', 'KaiTi', '楷体', 'Kaiti SC', 'Noto Serif SC', 'Songti SC', serif;
+  --font-mono: 'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
