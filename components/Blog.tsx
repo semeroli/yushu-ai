@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { MotionDiv } from '../lib/motion';
 import { navigate } from '../lib/router';
@@ -158,8 +158,6 @@ export const Blog: React.FC = () => {
     navigate('/admin');
   };
 
-  const catCount = useMemo(() => CATS.length, []);
-
   return (
     <section className="pt-28 pb-20 px-6">
       <div className="max-w-6xl mx-auto">
@@ -198,7 +196,7 @@ export const Blog: React.FC = () => {
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="清除搜索关键词"
-                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-3 hover:text-ink hover:bg-ink/5"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 rounded-full text-ink-3 hover:text-ink hover:bg-ink/5"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -210,7 +208,7 @@ export const Blog: React.FC = () => {
             role="group"
             aria-label="按年级或册次筛选"
           >
-            {CATS.slice(0, catCount).map((c) => {
+            {CATS.map((c) => {
               const active = cat === c.key;
               return (
                 <button
@@ -218,7 +216,7 @@ export const Blog: React.FC = () => {
                   type="button"
                   onClick={() => pickCat(c.key)}
                   aria-pressed={active}
-                  className={`inline-flex items-center justify-center shrink-0 h-10 px-4 rounded-full border text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center justify-center shrink-0 h-11 px-4 rounded-full border text-sm font-medium transition-colors ${
                     active
                       ? 'bg-emerald-600 border-emerald-600 text-white'
                       : 'bg-surface border-line text-ink-2 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300'
@@ -231,7 +229,26 @@ export const Blog: React.FC = () => {
           </div>
         </div>
 
-        {busy && <p className="text-ink-3 py-12 text-center">加载中…</p>}
+        {busy && (
+          // 首屏骨架：占住与真实卡片等高的位置，避免数据回来时把页脚顶出视口造成 CLS
+          <div role="status" aria-live="polite">
+            <span className="sr-only">加载中…</span>
+            <div aria-hidden="true" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                <div key={i} className="rounded-xl border border-line overflow-hidden bg-surface animate-pulse">
+                  <div className="aspect-[16/9] bg-ink/[0.06]" />
+                  <div className="p-5">
+                    <div className="h-3 w-24 rounded bg-ink/[0.08] mb-3" />
+                    <div className="h-5 w-full rounded bg-ink/[0.08] mb-2" />
+                    <div className="h-5 w-2/3 rounded bg-ink/[0.08] mb-4" />
+                    <div className="h-4 w-full rounded bg-ink/[0.05] mb-1.5" />
+                    <div className="h-4 w-4/5 rounded bg-ink/[0.05]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {err && <p className="text-red-600 dark:text-red-400 py-12 text-center">{err}</p>}
 
         {!busy && !err && posts.length === 0 && (

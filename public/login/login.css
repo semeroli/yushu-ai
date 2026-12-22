@@ -203,7 +203,7 @@
   border-radius: 999px !important;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(90deg, #047857 0%, #0b9c6e 52%, #10b981 100%);
+  background: #0b7154 linear-gradient(90deg, #047857 0%, #0b9c6e 52%, #10b981 100%);
   color: #fffdf6;
   font-family: "STZhongsong", "华文中宋", "Noto Serif SC", "Songti SC", "SimSun", serif;
   font-size: calc(var(--w) * .0525);
@@ -243,9 +243,9 @@
 .lg-link{
   background: none; border: none;
   display: inline-block;
-  padding: 8px 6px;
-  margin: -8px -6px -8px calc(.25em - 6px);
-  min-height: 32px;
+  padding: 12px 8px;
+  margin: -12px -8px -12px calc(.25em - 8px);
+  min-height: 44px;
   font: inherit;
   color: #047857;
   cursor: pointer;
@@ -285,7 +285,8 @@
 }
 .lg-motion-btn{
   margin-left: .5em;
-  padding: 2px 11px;
+  padding: 10px 14px;
+  min-height: 44px;
   border: 1px solid rgba(4,120,87,.38);
   border-radius: 999px;
   background: rgba(255,255,255,.55);

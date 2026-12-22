@@ -196,7 +196,27 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
 
   if (busy)
     return (
-      <section className="pt-32 pb-20 px-6 text-center text-ink-3">加载中…</section>
+      // 文章骨架：撑满一屏以上，数据回来时页脚不会从视口里被顶走（CLS）
+      <section className="pt-28 pb-20 px-6" aria-busy="true">
+        <span className="sr-only">加载中…</span>
+        <div aria-hidden="true" className="max-w-3xl mx-auto animate-pulse">
+          <div className="h-5 w-32 rounded bg-ink/[0.06] mb-8" />
+          <div className="w-full aspect-[16/9] rounded-2xl bg-ink/[0.06] mb-8" />
+          <div className="h-10 w-11/12 rounded bg-ink/[0.08] mb-3" />
+          <div className="h-10 w-2/3 rounded bg-ink/[0.08] mb-8" />
+          <div className="flex gap-4 mb-8 pb-6 border-b border-line">
+            <div className="h-4 w-28 rounded bg-ink/[0.06]" />
+            <div className="h-4 w-32 rounded bg-ink/[0.06]" />
+          </div>
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+            <div key={i} className="space-y-3 mb-6">
+              <div className="h-4 w-full rounded bg-ink/[0.05]" />
+              <div className="h-4 w-11/12 rounded bg-ink/[0.05]" />
+              <div className="h-4 w-4/5 rounded bg-ink/[0.05]" />
+            </div>
+          ))}
+        </div>
+      </section>
     );
 
   if (err || !post)
@@ -228,7 +248,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
                 onJump?.();
               }}
               aria-current={active ? 'location' : undefined}
-              className={`block rounded-md py-1.5 pr-2 text-[13px] leading-snug transition-colors ${
+              className={`block rounded-md py-2 pr-2 text-[13px] leading-snug transition-colors ${
                 item.level === 3 ? 'pl-6' : 'pl-3 font-medium'
               } ${
                 active
@@ -252,7 +272,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
           <button
             type="button"
             onClick={back}
-            className="inline-flex items-center gap-2 text-sm text-ink-2 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-sm text-ink-2 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors mb-6 min-h-[44px] -mx-2 px-2"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> 返回博客列表
           </button>
@@ -287,7 +307,7 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
           {/* 移动端/窄屏目录：默认折叠 */}
           {hasToc && (
             <details className="lg:hidden mb-8 group rounded-xl border border-line bg-surface">
-              <summary className="flex items-center justify-between gap-2 cursor-pointer select-none list-none px-4 py-3 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 rounded-xl">
+              <summary className="flex items-center justify-between gap-2 cursor-pointer select-none list-none px-4 min-h-[48px] text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 rounded-xl">
                 <span className="inline-flex items-center gap-2">
                   <ListTree className="w-4 h-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> 本文目录
                 </span>
@@ -367,14 +387,14 @@ export const BlogPost: React.FC<{ slug: string | null }> = ({ slug }) => {
               <button
                 type="button"
                 onClick={goBack}
-                className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-ink-2 transition-colors hover:border-emerald-600/60 hover:text-emerald-700 dark:hover:text-emerald-300"
+                className="inline-flex items-center gap-2 rounded-xl border border-line px-4 min-h-[44px] text-sm font-medium text-ink-2 transition-colors hover:border-emerald-600/60 hover:text-emerald-700 dark:hover:text-emerald-300"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" /> 返回
               </button>
               <button
                 type="button"
                 onClick={back}
-                className="inline-flex items-center gap-2 rounded-xl border border-transparent bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                className="inline-flex items-center gap-2 rounded-xl border border-transparent bg-emerald-600 px-4 min-h-[44px] text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
               >
                 <List className="w-4 h-4" aria-hidden="true" /> 返回文章列表
               </button>

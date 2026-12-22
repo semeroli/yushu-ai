@@ -104,7 +104,7 @@ button { font: inherit; cursor: pointer; }
 /* 主题轮换按钮：单击循环 跟随系统 → 浅色 → 暗黑 */
 .theme-switch { display: inline-flex; align-items: center; justify-content: center; }
 .theme-btn {
-  position: relative; width: 40px; height: 40px; display: grid; place-items: center;
+  position: relative; width: 44px; height: 44px; display: grid; place-items: center;
   border: 1px solid var(--line); border-radius: 50%; background: var(--bg-2); color: var(--ink-2);
   transition: border-color 180ms var(--ease-out-expo), color 180ms var(--ease-out-expo), background-color 180ms var(--ease-out-expo);
 }
@@ -239,7 +239,7 @@ button { font: inherit; cursor: pointer; }
 }
 .feature-row:last-child { border-bottom: 1px solid var(--line); }
 .feature-row:hover { border-color: var(--accent); }
-.f-num { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--line-strong); line-height: 1; transition: color 260ms var(--ease-out-expo), transform 320ms var(--ease-out-expo); }
+.f-num { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--ink-3); line-height: 1; transition: color 260ms var(--ease-out-expo), transform 320ms var(--ease-out-expo); }
 .feature-row:hover .f-num { color: var(--seal); transform: translateY(-4px); }
 .f-title { font-family: var(--font-display); font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 700; margin: 0; line-height: 1.4; }
 .f-title small { display: block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; color: var(--ink-3); margin-top: 8px; text-transform: uppercase; }
@@ -358,7 +358,8 @@ button { font: inherit; cursor: pointer; }
   position: absolute; left: 50%; bottom: clamp(14px, 2.4vh, 26px);
   transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px; border-radius: 999px;
+  padding: 6px 16px; border-radius: 999px;
+  min-height: 44px;
   font-size: 13px; letter-spacing: .14em; text-decoration: none;
   color: #14362a;
   background: rgba(252,249,240,.72);

@@ -73,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
           type="button"
           onClick={onHome}
           aria-label="语枢 AI 首页"
-          className="flex items-center gap-2.5 group shrink-0 rounded-lg"
+          className="flex items-center gap-2.5 group shrink-0 rounded-lg min-h-[44px]"
         >
           <span className="seal-mark group-hover:-rotate-6 transition-transform">语</span>
           <span className="text-xl font-bold tracking-tight text-ink serif-zh leading-none">
@@ -83,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
 
         <div className="hidden md:flex items-center gap-7">
           {navItems.map((item) => (
-            <a key={item.label} href={item.href} className="text-sm font-medium text-ink-2 hover:text-ink transition-colors py-2">
+            <a key={item.label} href={item.href} className="inline-flex items-center min-h-[44px] px-1 text-sm font-medium text-ink-2 hover:text-ink transition-colors">
               {item.label}
             </a>
           ))}
@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-surface text-ink-2 hover:text-ink hover:border-emerald-600 transition-colors"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-line bg-surface text-ink-2 hover:text-ink hover:border-emerald-600 transition-colors"
             title={themeTip}
             aria-label={themeTip}
           >
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 text-sm font-medium hover:bg-emerald-600/15 transition-colors max-w-[200px]"
+                className="flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 text-sm font-medium hover:bg-emerald-600/15 transition-colors max-w-[200px]"
               >
                 <UserIcon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{user.email}</span>
@@ -144,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onAuthClick, onHome }) => {
             <button
               type="button"
               onClick={onAuthClick}
-              className="px-5 py-2.5 bg-emerald-600 text-white text-sm font-semibold rounded-full hover:bg-emerald-700 transition-all active:scale-95"
+              className="inline-flex items-center min-h-[44px] px-5 bg-emerald-600 text-white text-sm font-semibold rounded-full hover:bg-emerald-700 transition-all active:scale-95"
             >
               立即登录
             </button>
