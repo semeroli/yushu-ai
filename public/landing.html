@@ -25,7 +25,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <!-- 全站设计令牌（颜色/字体）：唯一色值来源，SPA 构建也读同一份 -->
 <link rel="stylesheet" href="/tokens.css?v=20261223a" />
-<link rel="stylesheet" href="/login/login.css?v=20261223a" />
+<link rel="stylesheet" href="/login/login.css?v=20261229a" />
 <!-- 首屏背景图是 LCP 候选：提前以高优先级拉取 -->
 <link rel="preload" as="image" href="/login/jinan-bg.jpg" fetchpriority="high" />
 <style>
@@ -410,56 +410,7 @@ button { font: inherit; cursor: pointer; }
 <main id="main">
   <!-- ================= 首屏：登录（原 Hero 位置，2026-12-21 整体搬来）================= -->
   <section class="lg-scene" id="login" aria-labelledby="login-title">
-    <img class="lg-bg" src="/login/jinan-bg.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
-
-    <div class="lg-fx" aria-hidden="true">
-      <span class="lg-aura lg-aura-a"></span>
-      <span class="lg-aura lg-aura-b"></span>
-      <span class="lg-aurora lg-aurora-a"></span>
-      <span class="lg-aurora lg-aurora-b"></span>
-      <span class="lg-mist"></span>
-      <span class="lg-stream"></span>
-      <span class="lg-ripple"></span>
-      <span class="lg-ripple lg-ripple-b"></span>
-      <span class="lg-orb" style="--x:14%;--y:78%;--s:26;--dur:13s;--d:-3s;--rise:170px;--dx:22px"></span>
-      <span class="lg-orb" style="--x:27%;--y:70%;--s:34;--dur:16s;--d:-9s;--rise:210px;--dx:-20px"></span>
-      <span class="lg-orb" style="--x:7%;--y:56%;--s:22;--dur:12s;--d:-6s;--rise:140px;--dx:16px"></span>
-      <span class="lg-orb" style="--x:40%;--y:64%;--s:30;--dur:15s;--d:-1.5s;--rise:190px;--dx:-22px"></span>
-      <span class="lg-orb" style="--x:21%;--y:50%;--s:24;--dur:14s;--d:-11s;--rise:155px;--dx:18px"></span>
-      <span class="lg-orb" style="--x:48%;--y:72%;--s:20;--dur:17s;--d:-5s;--rise:165px;--dx:-16px"></span>
-      <span class="lg-mote" style="--x:5%;--y:74%;--s:9;--dur:8.5s;--d:-1.5s;--rise:130px;--dx:16px"></span>
-      <span class="lg-mote" style="--x:11%;--y:60%;--s:6;--dur:7s;--d:-4s;--rise:100px;--dx:-11px"></span>
-      <span class="lg-mote" style="--x:17%;--y:82%;--s:10;--dur:9.5s;--d:-6.5s;--rise:145px;--dx:20px"></span>
-      <span class="lg-mote" style="--x:23%;--y:66%;--s:6.5;--dur:7.6s;--d:-1s;--rise:108px;--dx:-13px"></span>
-      <span class="lg-mote" style="--x:28%;--y:80%;--s:8.5;--dur:9s;--d:-5s;--rise:136px;--dx:12px"></span>
-      <span class="lg-mote" style="--x:33%;--y:62%;--s:5.5;--dur:6.6s;--d:-3s;--rise:92px;--dx:-9px"></span>
-      <span class="lg-mote" style="--x:38%;--y:76%;--s:9.5;--dur:8.8s;--d:-7.5s;--rise:128px;--dx:15px"></span>
-      <span class="lg-mote" style="--x:44%;--y:58%;--s:6;--dur:7.2s;--d:-2s;--rise:98px;--dx:-12px"></span>
-      <span class="lg-mote" style="--x:49%;--y:72%;--s:7.5;--dur:9.2s;--d:-8s;--rise:120px;--dx:14px"></span>
-      <span class="lg-mote" style="--x:8%;--y:46%;--s:5.5;--dur:8s;--d:-5.5s;--rise:84px;--dx:10px"></span>
-      <span class="lg-mote" style="--x:20%;--y:50%;--s:7;--dur:9.4s;--d:-3.5s;--rise:96px;--dx:-14px"></span>
-      <span class="lg-mote" style="--x:30%;--y:42%;--s:5.5;--dur:8.2s;--d:-7s;--rise:78px;--dx:10px"></span>
-      <span class="lg-mote" style="--x:41%;--y:36%;--s:5;--dur:9.8s;--d:-8.5s;--rise:70px;--dx:-9px"></span>
-      <span class="lg-mote" style="--x:52%;--y:64%;--s:6.5;--dur:7.8s;--d:-4.5s;--rise:104px;--dx:13px"></span>
-      <span class="lg-mote" style="--x:14%;--y:34%;--s:5;--dur:8.6s;--d:-6s;--rise:66px;--dx:8px"></span>
-      <span class="lg-mote" style="--x:36%;--y:52%;--s:6;--dur:9s;--d:-2.5s;--rise:88px;--dx:-11px"></span>
-      <span class="lg-petal" style="--x:4%;--s:22;--dur:15s;--d:-4s;--px:78px;--pr:320deg"></span>
-      <span class="lg-petal" style="--x:14%;--s:16;--dur:19s;--d:-11s;--px:-52px;--pr:-260deg"></span>
-      <span class="lg-petal" style="--x:24%;--s:24;--dur:16s;--d:-7s;--px:64px;--pr:280deg"></span>
-      <span class="lg-petal" style="--x:34%;--s:15;--dur:21s;--d:-14s;--px:-44px;--pr:-320deg"></span>
-      <span class="lg-petal" style="--x:9%;--s:19;--dur:18s;--d:-16s;--px:-58px;--pr:240deg"></span>
-      <span class="lg-petal" style="--x:45%;--s:14;--dur:22s;--d:-9s;--px:50px;--pr:300deg"></span>
-      <span class="lg-petal" style="--x:19%;--s:17;--dur:17s;--d:-2s;--px:60px;--pr:-280deg"></span>
-      <span class="lg-petal" style="--x:39%;--s:13;--dur:13s;--d:-6s;--px:-40px;--pr:260deg"></span>
-      <span class="lg-petal" style="--x:6%;--s:18;--dur:16s;--d:-12s;--px:58px;--pr:300deg"></span>
-      <span class="lg-petal" style="--x:29%;--s:21;--dur:20s;--d:-3.5s;--px:-66px;--pr:-280deg"></span>
-      <span class="lg-petal" style="--x:42%;--s:17;--dur:14s;--d:-8.5s;--px:48px;--pr:320deg"></span>
-      <span class="lg-petal" style="--x:49%;--s:15;--dur:18s;--d:-1s;--px:-54px;--pr:-240deg"></span>
-      <span class="lg-bird" style="--y:9%;--s:20;--dur:34s;--d:-5s;--bow:-2.4vh"><svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 9 Q7 1 13 8 Q19 1 25 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="lg-bird" style="--y:15%;--s:14;--dur:43s;--d:-17s;--bow:-1.6vh"><svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 9 Q7 1 13 8 Q19 1 25 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="lg-bird" style="--y:6%;--s:12;--dur:49s;--d:-29s;--bow:-1.2vh"><svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 9 Q7 1 13 8 Q19 1 25 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="lg-bird" style="--y:21%;--s:16;--dur:38s;--d:-23s;--bow:-2vh"><svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 9 Q7 1 13 8 Q19 1 25 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-    </div>
+    <video class="lg-bg" autoplay muted loop playsinline preload="auto" poster="/login/jinan-float-poster.jpg" aria-hidden="true"><source src="/login/jinan-float.mp4" type="video/mp4" /></video>
 
     <div class="lg-card" id="lg-card">
       <div class="lg-spot" aria-hidden="true"></div>
@@ -833,29 +784,29 @@ button { font: inherit; cursor: pointer; }
     card.classList.add('is-in');
   }).catch(function () {});
 
-  /* 动效：系统「减少动态效果」时默认柔和版，点按钮可强制完整动效（记在 localStorage） */
+  /* 背景视频 + 减弱动态：系统开「减少动态效果」时暂停视频（卡片底部给一键开启按钮，记 localStorage） */
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var bgVideo = document.querySelector('.lg-bg');
   try {
     if (localStorage.getItem('lg-motion') === 'full') scene.setAttribute('data-motion', 'full');
   } catch (e) {}
+  function syncVideo() {
+    if (!bgVideo || !bgVideo.play) return;
+    var full = scene.getAttribute('data-motion') === 'full';
+    var calm = !!(mq && mq.matches) && !full;
+    if (document.hidden || calm) bgVideo.pause();
+    else bgVideo.play().catch(function () {});
+  }
   if (hintBtn) {
     hintBtn.addEventListener('click', function () {
       scene.setAttribute('data-motion', 'full');
       try { localStorage.setItem('lg-motion', 'full'); } catch (e) {}
+      syncVideo();
     });
   }
-
-  /* 指针视差 + 卡片柔光跟随 */
-  scene.addEventListener('pointermove', function (e) {
-    var r = scene.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    scene.style.setProperty('--mx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-    scene.style.setProperty('--my', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
-  });
-  scene.addEventListener('pointerleave', function () {
-    scene.style.setProperty('--mx', '0');
-    scene.style.setProperty('--my', '0');
-  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', syncVideo);
+  document.addEventListener('visibilitychange', syncVideo);
+  syncVideo();
   if (card) {
     card.addEventListener('pointermove', function (e) {
       var r = card.getBoundingClientRect();
@@ -863,7 +814,6 @@ button { font: inherit; cursor: pointer; }
       card.style.setProperty('--cy', Math.round(e.clientY - r.top) + 'px');
     });
   }
-  /* 保持 mq 引用，避免某些压缩器把它当成未使用变量裁掉 */
   if (mq && mq.matches) scene.setAttribute('data-reduced-motion', '1');
 })();
 </script>
